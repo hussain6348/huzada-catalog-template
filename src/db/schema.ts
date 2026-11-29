@@ -6,4 +6,5 @@ export const storefrontSettings = sqliteTable('storefront_settings', {
   bgColor: text('bg_color').notNull().default('#0f172a'),
   textColor: text('text_color').notNull().default('#ffffff'),
   spiceColor: text('spice_color').notNull().default('#ea580c'),
+  fontPreset: text('font_preset').notNull().default('editorial-luxe'),
 });

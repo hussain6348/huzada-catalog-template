@@ -1,4 +1,5 @@
 import { parseJsonResponse } from './safeJson';
+import { getFontPreset, type FontPresetId } from '../config/fontPresets';
 
 export interface ValidatedThemeSnapshot {
   v: 1;
@@ -12,7 +13,10 @@ export interface ValidatedThemeSnapshot {
   textColor: string;
   onPrimaryColor: string;
   radius: string;
+  fontPreset: FontPresetId;
+  displayFont: string;
   fontFamily: string;
+  googleFontsUrl: string;
 }
 
 const DEFAULT_PRIMARY = '#0ea5e9';
@@ -20,7 +24,6 @@ const DEFAULT_SPICE = '#ea580c';
 const DEFAULT_BG = '#0f172a';
 const DEFAULT_TEXT = '#ffffff';
 const DEFAULT_RADIUS = '0.75rem';
-const DEFAULT_FONT_FAMILY = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
 
 const HEX_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const FUNC_COLOR_RE = /^(?:rgb|rgba|hsl|hsla|oklch|oklab|color-mix)\([^;{}<>]{1,120}\)$/i;
@@ -137,11 +140,11 @@ export function normalizeThemeConfig(rawInput?: any): ValidatedThemeSnapshot {
   const rawRadius = typeof data.radius === 'string' ? data.radius.trim() : '';
   const radius = SAFE_RADIUS_RE.test(rawRadius) ? rawRadius : DEFAULT_RADIUS;
 
-  const rawFont = typeof data.fontFamily === 'string' ? data.fontFamily.trim() : '';
-  const fontFamily =
-    rawFont && rawFont.length <= 160 && !/[;{}<>\n\r]/.test(rawFont)
-      ? rawFont
-      : DEFAULT_FONT_FAMILY;
+  const preset = getFontPreset(data.fontPreset);
+  const fontPreset = preset.id;
+  const displayFont = preset.displayFont;
+  const fontFamily = preset.bodyFont;
+  const googleFontsUrl = isValidGoogleFontsUrl(preset.googleFontsUrl) ? preset.googleFontsUrl : '';
 
   return {
     v: 1,
@@ -155,7 +158,10 @@ export function normalizeThemeConfig(rawInput?: any): ValidatedThemeSnapshot {
     textColor,
     onPrimaryColor,
     radius,
+    fontPreset,
+    displayFont,
     fontFamily,
+    googleFontsUrl,
   };
 }
 
@@ -201,6 +207,37 @@ export function clearThemeHydratingFlag(): void {
   }
 }
 
+export function isValidGoogleFontsUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 512) return false;
+  if (!trimmed.startsWith('https://fonts.googleapis.com/')) return false;
+  return !/[\s"'<>]/.test(trimmed);
+}
+
+/**
+ * Maintains a single `<link id="waas-dynamic-font" rel="stylesheet">` element in `document.head`.
+ */
+export function syncDynamicGoogleFontLink(googleFontsUrl: string): void {
+  if (typeof document === 'undefined' || !document.head) return;
+  const existing = document.getElementById('waas-dynamic-font') as HTMLLinkElement | null;
+  if (isValidGoogleFontsUrl(googleFontsUrl)) {
+    if (existing) {
+      if (existing.getAttribute('href') !== googleFontsUrl) {
+        existing.setAttribute('href', googleFontsUrl);
+      }
+    } else {
+      const link = document.createElement('link');
+      link.id = 'waas-dynamic-font';
+      link.rel = 'stylesheet';
+      link.href = googleFontsUrl;
+      document.head.appendChild(link);
+    }
+  } else if (existing) {
+    existing.remove();
+  }
+}
+
 export function applyThemeToDocument(rawInput: any): ValidatedThemeSnapshot {
   const snapshot = normalizeThemeConfig(rawInput);
   if (typeof document !== 'undefined') {
@@ -215,7 +252,9 @@ export function applyThemeToDocument(rawInput: any): ValidatedThemeSnapshot {
     rootStyle.setProperty('--theme-text', snapshot.textColor);
     rootStyle.setProperty('--theme-on-primary', snapshot.onPrimaryColor);
     rootStyle.setProperty('--theme-radius', snapshot.radius);
+    rootStyle.setProperty('--font-display', snapshot.displayFont);
     rootStyle.setProperty('--font-body', snapshot.fontFamily);
+    syncDynamicGoogleFontLink(snapshot.googleFontsUrl);
   }
   return snapshot;
 }

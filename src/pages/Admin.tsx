@@ -63,6 +63,12 @@ import {
   BUSINESS_INFO_UPDATED_EVENT,
 } from '../lib/businessInfo';
 import { applyAndPersistTheme, persistThemeSnapshot } from '../lib/themeCache';
+import {
+  DEFAULT_FONT_PRESET_ID,
+  FONT_PRESETS,
+  getFontPreset,
+  type FontPresetId,
+} from '../config/fontPresets';
 import { clientConfig } from '../config/client';
 import { compressHero, compressLogo, compressProduct } from '../utils/imageCompression';
 import { normalizeMediaUrl, deleteOrphanR2Image as deleteOrphanR2Asset } from '../utils/r2Media';
@@ -420,16 +426,43 @@ export function Admin({ onLogout }: AdminProps = {}) {
   const [uploadError, setUploadError] = useState<string | null>(null);
       
   // THEME SETTINGS STATE
-  const [themeForm, setThemeForm] = useState({
+  const [themeForm, setThemeForm] = useState<{
+    primaryColor: string;
+    bgColor: string;
+    textColor: string;
+    spiceColor: string;
+    fontPreset: FontPresetId;
+  }>({
     primaryColor: "#0ea5e9",
     bgColor: "#0f172a",
     textColor: "#ffffff",
-    spiceColor: "#ea580c"
+    spiceColor: "#ea580c",
+    fontPreset: DEFAULT_FONT_PRESET_ID
   });
   const [isDeployingTheme, setIsDeployingTheme] = useState<boolean>(false);
   const isSavingTheme = isDeployingTheme; // Backward compatibility alias
   const [activeThemeId, setActiveThemeId] = useState<string>('1');
   const isMounted = useRef<boolean>(true);
+  const activeFontPreset = getFontPreset(themeForm.fontPreset);
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || !document.head) return;
+    const addedLinks: HTMLLinkElement[] = [];
+    for (const preset of FONT_PRESETS) {
+      if (!preset.googleFontsUrl.startsWith('https://fonts.googleapis.com/')) continue;
+      const linkId = `waas-admin-font-${preset.id}`;
+      if (document.getElementById(linkId)) continue;
+      const link = document.createElement('link');
+      link.id = linkId;
+      link.rel = 'stylesheet';
+      link.href = preset.googleFontsUrl;
+      document.head.appendChild(link);
+      addedLinks.push(link);
+    }
+    return () => {
+      addedLinks.forEach((el) => el.remove());
+    };
+  }, []);
 
   useEffect(() => {
     isMounted.current = true;
@@ -441,13 +474,17 @@ export function Admin({ onLogout }: AdminProps = {}) {
         if (item) {
           if (item.id) setActiveThemeId(String(item.id));
           persistThemeSnapshot(item);
+          const resolvedFontPreset = getFontPreset(item.fontPreset).id;
           if (item.primaryColor) {
             setThemeForm({
               primaryColor: item.primaryColor || '#0ea5e9',
               bgColor: item.bgColor || '#0f172a',
               textColor: item.textColor || '#ffffff',
-              spiceColor: item.spiceColor || '#ea580c'
+              spiceColor: item.spiceColor || '#ea580c',
+              fontPreset: resolvedFontPreset
             });
+          } else if (item.fontPreset) {
+            setThemeForm((prev) => ({ ...prev, fontPreset: resolvedFontPreset }));
           }
         }
       })
@@ -472,7 +509,8 @@ export function Admin({ onLogout }: AdminProps = {}) {
           primaryColor: themeForm.primaryColor,
           bgColor: themeForm.bgColor,
           textColor: themeForm.textColor,
-          spiceColor: themeForm.spiceColor
+          spiceColor: themeForm.spiceColor,
+          fontPreset: themeForm.fontPreset
         }),
       });
 
@@ -495,11 +533,16 @@ export function Admin({ onLogout }: AdminProps = {}) {
 
       const verifiedThemeId = data?.data?.id ?? data?.id ?? '1';
       const verifiedTheme = data?.data || data;
+      const savedFontPreset = getFontPreset(verifiedTheme?.fontPreset || themeForm.fontPreset);
       const savedThemePayload = {
         primaryColor: verifiedTheme?.primaryColor || themeForm.primaryColor,
         bgColor: verifiedTheme?.bgColor || themeForm.bgColor,
         textColor: verifiedTheme?.textColor || themeForm.textColor,
         spiceColor: verifiedTheme?.spiceColor || themeForm.spiceColor || '#ea580c',
+        fontPreset: savedFontPreset.id,
+        displayFont: verifiedTheme?.displayFont || savedFontPreset.displayFont,
+        fontFamily: verifiedTheme?.fontFamily || savedFontPreset.bodyFont,
+        googleFontsUrl: verifiedTheme?.googleFontsUrl ?? savedFontPreset.googleFontsUrl,
       };
 
       // Instant local document CSS & origin-scoped snapshot sync
@@ -508,7 +551,13 @@ export function Admin({ onLogout }: AdminProps = {}) {
       // Wrap state updates with isMounted ref check
       if (isMounted.current) {
         setActiveThemeId(String(verifiedThemeId));
-        setThemeForm(savedThemePayload);
+        setThemeForm({
+          primaryColor: savedThemePayload.primaryColor,
+          bgColor: savedThemePayload.bgColor,
+          textColor: savedThemePayload.textColor,
+          spiceColor: savedThemePayload.spiceColor,
+          fontPreset: savedThemePayload.fontPreset,
+        });
       }
 
       // 3. THE GLOBAL BRIDGE - DISPATCH (ADMIN): Dispatch global event to instantly sync storefront
@@ -2851,16 +2900,16 @@ export function Admin({ onLogout }: AdminProps = {}) {
       <div className="w-full max-w-5xl mx-auto mt-16 bg-zinc-900/40 border border-zinc-800/80 rounded-3xl p-4 sm:p-8 shadow-2xl backdrop-blur-sm">
         <div className="border-b border-zinc-800 pb-6 mb-8">
           <h2 className="text-2xl font-black text-white tracking-tight">Storefront Theme Settings</h2>
-          <p className="text-zinc-400 mt-2 text-sm">Update your live storefront colors instantly. Changes apply universally.</p>
+          <p className="text-zinc-400 mt-2 text-sm">Update your live storefront colors and typography instantly. Changes apply universally.</p>
         </div>
         
         {/* Quick Presets */}
         <div className="mb-10">
           <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-4">1-Click Presets</h3>
           <div className="flex flex-wrap gap-3">
-            <button type="button" disabled={isDeployingTheme} onClick={() => setThemeForm({ primaryColor: "#0ea5e9", bgColor: "#ffffff", textColor: "#0f172a", spiceColor: "#ea580c" })} className="px-5 py-2.5 rounded-xl bg-white text-zinc-900 text-sm font-bold border border-zinc-200 transition-transform hover:scale-105 active:scale-95 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">Ocean Light</button>
-            <button type="button" disabled={isDeployingTheme} onClick={() => setThemeForm({ primaryColor: "#10b981", bgColor: "#09090b", textColor: "#ffffff", spiceColor: "#a855f7" })} className="px-5 py-2.5 rounded-xl bg-black text-white text-sm font-bold border border-zinc-800 transition-transform hover:scale-105 active:scale-95 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">Neon Midnight</button>
-            <button type="button" disabled={isDeployingTheme} onClick={() => setThemeForm({ primaryColor: "#d97706", bgColor: "#1c1917", textColor: "#f5f5f4", spiceColor: "#f43f5e" })} className="px-5 py-2.5 rounded-xl bg-stone-900 text-stone-100 text-sm font-bold border border-stone-700 transition-transform hover:scale-105 active:scale-95 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">Luxury Amber</button>
+            <button type="button" disabled={isDeployingTheme} onClick={() => setThemeForm((prev) => ({ ...prev, primaryColor: "#0ea5e9", bgColor: "#ffffff", textColor: "#0f172a", spiceColor: "#ea580c" }))} className="px-5 py-2.5 rounded-xl bg-white text-zinc-900 text-sm font-bold border border-zinc-200 transition-transform hover:scale-105 active:scale-95 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">Ocean Light</button>
+            <button type="button" disabled={isDeployingTheme} onClick={() => setThemeForm((prev) => ({ ...prev, primaryColor: "#10b981", bgColor: "#09090b", textColor: "#ffffff", spiceColor: "#a855f7" }))} className="px-5 py-2.5 rounded-xl bg-black text-white text-sm font-bold border border-zinc-800 transition-transform hover:scale-105 active:scale-95 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">Neon Midnight</button>
+            <button type="button" disabled={isDeployingTheme} onClick={() => setThemeForm((prev) => ({ ...prev, primaryColor: "#d97706", bgColor: "#1c1917", textColor: "#f5f5f4", spiceColor: "#f43f5e" }))} className="px-5 py-2.5 rounded-xl bg-stone-900 text-stone-100 text-sm font-bold border border-stone-700 transition-transform hover:scale-105 active:scale-95 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">Luxury Amber</button>
           </div>
         </div>
 
@@ -2900,8 +2949,62 @@ export function Admin({ onLogout }: AdminProps = {}) {
           </div>
         </div>
 
+        {/* Typography & Font Style Picker */}
+        <div className="mb-10">
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">Typography &amp; Font Style</h3>
+            <span className="text-xs text-zinc-400">{activeFontPreset.label} ({activeFontPreset.category})</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {FONT_PRESETS.map((preset) => {
+              const isSelected = themeForm.fontPreset === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  disabled={isDeployingTheme}
+                  onClick={() => setThemeForm((prev) => ({ ...prev, fontPreset: preset.id }))}
+                  aria-pressed={isSelected}
+                  className={`text-left p-4 rounded-2xl border transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                    isSelected
+                      ? 'bg-blue-600/15 border-blue-500 shadow-lg shadow-blue-950/30'
+                      : 'bg-black/40 border-zinc-800 hover:border-zinc-600'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">{preset.category}</span>
+                    {isSelected && (
+                      <span className="w-2 h-2 rounded-full bg-blue-400 shrink-0" />
+                    )}
+                  </div>
+                  <div
+                    className="text-xl font-semibold text-white truncate mb-1"
+                    style={{ fontFamily: preset.displayFont }}
+                  >
+                    {preset.label}
+                  </div>
+                  <div
+                    className="text-xs text-zinc-400 truncate"
+                    style={{ fontFamily: preset.bodyFont }}
+                  >
+                    Refined headings &amp; crisp body
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Isolated Live Preview Sandbox */}
-        <div className="mb-10 overflow-hidden rounded-3xl border border-zinc-800 shadow-2xl transition-colors duration-300" style={{ backgroundColor: themeForm.bgColor }}>
+        <div
+          className="mb-10 overflow-hidden rounded-3xl border border-zinc-800 shadow-2xl transition-colors duration-300"
+          style={{
+            backgroundColor: themeForm.bgColor,
+            fontFamily: activeFontPreset.bodyFont,
+            '--font-display': activeFontPreset.displayFont,
+            '--font-body': activeFontPreset.bodyFont,
+          } as React.CSSProperties}
+        >
           <div className="p-4 border-b border-white/5 bg-black/10">
             <h3 className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 text-center" style={{ color: themeForm.textColor }}>Live Storefront Preview</h3>
           </div>
@@ -2913,9 +3016,9 @@ export function Admin({ onLogout }: AdminProps = {}) {
                   Featured
                 </span>
               </div>
-              <h4 className="text-3xl font-black mb-3 transition-colors duration-300" style={{ color: themeForm.textColor }}>Signature Product</h4>
-              <p className="text-sm mb-8 opacity-70 leading-relaxed transition-colors duration-300" style={{ color: themeForm.textColor }}>This is an exact physical replica of how your chosen colors will render for your customers.</p>
-              <button type="button" className="w-full py-4 rounded-2xl font-black shadow-lg transition-transform duration-300 hover:scale-[1.02] active:scale-95" style={{ backgroundColor: themeForm.primaryColor, color: themeForm.bgColor }}>
+              <h4 className="text-3xl font-black mb-3 transition-colors duration-300" style={{ color: themeForm.textColor, fontFamily: 'var(--font-display)' }}>Signature Product</h4>
+              <p className="text-sm mb-8 opacity-70 leading-relaxed transition-colors duration-300" style={{ color: themeForm.textColor, fontFamily: 'var(--font-body)' }}>This is an exact physical replica of how your chosen colors and typography will render for your customers.</p>
+              <button type="button" className="w-full py-4 rounded-2xl font-black shadow-lg transition-transform duration-300 hover:scale-[1.02] active:scale-95" style={{ backgroundColor: themeForm.primaryColor, color: themeForm.bgColor, fontFamily: 'var(--font-body)' }}>
                 Add to Bag
               </button>
             </div>

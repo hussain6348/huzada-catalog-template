@@ -71,8 +71,29 @@
                 if (typeof theme.radius === 'string' && /^\d+(?:\.\d+)?(?:px|rem|em|%)$/.test(theme.radius)) {
                   rootStyle.setProperty('--theme-radius', theme.radius);
                 }
+                if (typeof theme.displayFont === 'string' && theme.displayFont.length > 0 && theme.displayFont.length <= 160 && !/[;{}<>\n\r]/.test(theme.displayFont)) {
+                  rootStyle.setProperty('--font-display', theme.displayFont);
+                }
                 if (typeof theme.fontFamily === 'string' && theme.fontFamily.length > 0 && theme.fontFamily.length <= 160 && !/[;{}<>\n\r]/.test(theme.fontFamily)) {
                   rootStyle.setProperty('--font-body', theme.fontFamily);
+                }
+                if (
+                  typeof theme.googleFontsUrl === 'string' &&
+                  theme.googleFontsUrl.indexOf('https://fonts.googleapis.com/') === 0 &&
+                  theme.googleFontsUrl.length <= 512 &&
+                  !/[\s"'<>]/.test(theme.googleFontsUrl) &&
+                  document.head
+                ) {
+                  var fontLink = document.getElementById('waas-dynamic-font');
+                  if (!fontLink) {
+                    fontLink = document.createElement('link');
+                    fontLink.id = 'waas-dynamic-font';
+                    fontLink.rel = 'stylesheet';
+                    document.head.appendChild(fontLink);
+                  }
+                  if (fontLink.getAttribute('href') !== theme.googleFontsUrl) {
+                    fontLink.setAttribute('href', theme.googleFontsUrl);
+                  }
                 }
               }
             }

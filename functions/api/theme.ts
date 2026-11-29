@@ -4,6 +4,54 @@ import { drizzle } from 'drizzle-orm/libsql';
 import { eq } from 'drizzle-orm';
 import { storefrontSettings } from '../../src/db/schema';
 import { requireAdmin, json } from '../_lib/guard';
+import { ALLOWED_FONT_PRESET_IDS, getFontPreset, type FontPresetId } from '../../src/config/fontPresets';
+
+function validateFontPresetId(rawPreset: unknown) {
+  const candidate = typeof rawPreset === 'string' ? rawPreset.trim() : '';
+  const validId = ALLOWED_FONT_PRESET_IDS.has(candidate as FontPresetId) ? candidate : 'editorial-luxe';
+  return getFontPreset(validId);
+}
+
+function formatThemeFields(row: {
+  id?: number;
+  primaryColor?: string | null;
+  bgColor?: string | null;
+  textColor?: string | null;
+  spiceColor?: string | null;
+  fontPreset?: unknown;
+}) {
+  const preset = validateFontPresetId(row.fontPreset);
+  return {
+    id: row.id ?? 1,
+    primaryColor: row.primaryColor || '#0ea5e9',
+    bgColor: row.bgColor || '#0f172a',
+    textColor: row.textColor || '#ffffff',
+    spiceColor: row.spiceColor || '#ea580c',
+    fontPreset: preset.id,
+    displayFont: preset.displayFont,
+    fontFamily: preset.bodyFont,
+    googleFontsUrl: preset.googleFontsUrl,
+  };
+}
+
+async function ensureStorefrontSettingsSchema(client: any) {
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS storefront_settings (
+      id INTEGER PRIMARY KEY,
+      primary_color TEXT NOT NULL DEFAULT '#0ea5e9',
+      bg_color TEXT NOT NULL DEFAULT '#0f172a',
+      text_color TEXT NOT NULL DEFAULT '#ffffff',
+      spice_color TEXT NOT NULL DEFAULT '#ea580c',
+      font_preset TEXT NOT NULL DEFAULT 'editorial-luxe'
+    )
+  `);
+  try {
+    await client.execute("ALTER TABLE storefront_settings ADD COLUMN spice_color TEXT NOT NULL DEFAULT '#ea580c'");
+  } catch {}
+  try {
+    await client.execute("ALTER TABLE storefront_settings ADD COLUMN font_preset TEXT NOT NULL DEFAULT 'editorial-luxe'");
+  } catch {}
+}
 
 const jsonHeaders = {
   'Content-Type': 'application/json',
@@ -15,13 +63,7 @@ export async function onRequestGet(context: any) {
   try {
     const env = context.env || {};
     if (!env.TURSO_DATABASE_URL || !env.TURSO_AUTH_TOKEN) {
-      return new Response(JSON.stringify({
-        id: 1,
-        primaryColor: '#0ea5e9',
-        bgColor: '#0f172a',
-        textColor: '#ffffff',
-        spiceColor: '#ea580c'
-      }), {
+      return new Response(JSON.stringify(formatThemeFields({})), {
         headers: jsonHeaders,
         status: 200,
       });
@@ -37,18 +79,7 @@ export async function onRequestGet(context: any) {
     try {
       result = await db.select().from(storefrontSettings).where(eq(storefrontSettings.id, 1));
     } catch {
-      await client.execute(`
-        CREATE TABLE IF NOT EXISTS storefront_settings (
-          id INTEGER PRIMARY KEY,
-          primary_color TEXT NOT NULL DEFAULT '#0ea5e9',
-          bg_color TEXT NOT NULL DEFAULT '#0f172a',
-          text_color TEXT NOT NULL DEFAULT '#ffffff',
-          spice_color TEXT NOT NULL DEFAULT '#ea580c'
-        )
-      `);
-      try {
-        await client.execute("ALTER TABLE storefront_settings ADD COLUMN spice_color TEXT NOT NULL DEFAULT '#ea580c'");
-      } catch {}
+      await ensureStorefrontSettingsSchema(client);
       result = await db.select().from(storefrontSettings).where(eq(storefrontSettings.id, 1));
     }
 
@@ -106,7 +137,7 @@ export async function onRequestGet(context: any) {
 
     if (result && result.length > 0) {
       return new Response(JSON.stringify({
-        ...result[0],
+        ...formatThemeFields(result[0]),
         logo,
       }), {
         headers: jsonHeaders,
@@ -115,11 +146,7 @@ export async function onRequestGet(context: any) {
     }
 
     return new Response(JSON.stringify({
-      id: 1,
-      primaryColor: '#0ea5e9',
-      bgColor: '#0f172a',
-      textColor: '#ffffff',
-      spiceColor: '#ea580c',
+      ...formatThemeFields({}),
       logo,
     }), {
       headers: jsonHeaders,
@@ -128,11 +155,7 @@ export async function onRequestGet(context: any) {
   } catch (err: any) {
     console.error("GET Theme Error:", err);
     return new Response(JSON.stringify({
-      id: 1,
-      primaryColor: '#0ea5e9',
-      bgColor: '#0f172a',
-      textColor: '#ffffff',
-      spiceColor: '#ea580c',
+      ...formatThemeFields({}),
       logo: null,
       error: err.message
     }), {
@@ -167,36 +190,26 @@ export async function onRequestPost(context: any) {
     const bgColor = payload.bgColor || '#0f172a';
     const textColor = payload.textColor || '#ffffff';
     const spiceColor = payload.spiceColor || '#ea580c';
+    const fontPreset = validateFontPresetId(payload?.fontPreset).id;
 
     const insertOrUpdate = () =>
       db.insert(storefrontSettings)
-        .values({ id: 1, primaryColor, bgColor, textColor, spiceColor })
+        .values({ id: 1, primaryColor, bgColor, textColor, spiceColor, fontPreset })
         .onConflictDoUpdate({
           target: storefrontSettings.id,
-          set: { primaryColor, bgColor, textColor, spiceColor }
+          set: { primaryColor, bgColor, textColor, spiceColor, fontPreset }
         });
 
     try {
       await insertOrUpdate();
     } catch {
-      await client.execute(`
-        CREATE TABLE IF NOT EXISTS storefront_settings (
-          id INTEGER PRIMARY KEY,
-          primary_color TEXT NOT NULL DEFAULT '#0ea5e9',
-          bg_color TEXT NOT NULL DEFAULT '#0f172a',
-          text_color TEXT NOT NULL DEFAULT '#ffffff',
-          spice_color TEXT NOT NULL DEFAULT '#ea580c'
-        )
-      `);
-      try {
-        await client.execute("ALTER TABLE storefront_settings ADD COLUMN spice_color TEXT NOT NULL DEFAULT '#ea580c'");
-      } catch {}
+      await ensureStorefrontSettingsSchema(client);
       await insertOrUpdate();
     }
 
     return new Response(JSON.stringify({
       success: true,
-      data: { id: 1, primaryColor, bgColor, textColor, spiceColor }
+      data: formatThemeFields({ id: 1, primaryColor, bgColor, textColor, spiceColor, fontPreset })
     }), {
       headers: jsonHeaders,
       status: 200,
