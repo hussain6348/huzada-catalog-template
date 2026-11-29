@@ -5,6 +5,7 @@ dist-ssr/
 
 # Cloudflare & Env
 .wrangler/
+wrangler.toml
 .dev.vars
 .env
 .env.*

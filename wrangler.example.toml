@@ -1,0 +1,16 @@
+# Local-dev example only (copy to gitignored `wrangler.toml` if needed for local `wrangler pages dev`).
+# Keep `wrangler.toml` untracked/ignored in Git so Cloudflare Pages deploys respect per-client API bindings
+# ("BUCKET" and "R2_STORAGE" -> "huzada-<client-slug>-uploads") without reverting to "huzada-uploads".
+name = "huzada-catalog-template"
+compatibility_date = "2024-09-23"
+pages_build_output_dir = "dist"
+compatibility_flags = ["nodejs_compat"]
+
+# Base template/demo R2 bucket bindings for local dev.
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "huzada-uploads"
+
+[[r2_buckets]]
+binding = "R2_STORAGE"
+bucket_name = "huzada-uploads"
