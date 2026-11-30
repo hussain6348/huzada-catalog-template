@@ -29,14 +29,6 @@ export async function onRequestPut(context: any) {
 
     const name = String(body.name || '').trim();
     const price = Math.max(0, Number(parseFloat(body.price)) || 0);
-    const rawPriceSec = body.price_secondary;
-    let priceSecondary: number | null = null;
-    if (rawPriceSec !== undefined && rawPriceSec !== null && rawPriceSec !== '') {
-      const parsed = Number(parseFloat(rawPriceSec));
-      if (Number.isFinite(parsed) && parsed >= 0) {
-        priceSecondary = Math.min(parsed, 9999999);
-      }
-    }
     const description = String(body.description || '').trim();
     const category = String(body.category || 'General').trim();
     const stock = Math.max(0, Number(parseInt(body.stock, 10)) || 0);
@@ -63,11 +55,10 @@ export async function onRequestPut(context: any) {
       console.warn('Non-fatal product media lookup notice:', lookupError);
     }
 
-    const updateProduct = () => client.execute({
+    await client.execute({
       sql: `UPDATE products SET 
               name = ?, 
               price = ?, 
-              price_secondary = ?,
               description = ?, 
               image = ?, 
               image_path = ?, 
@@ -79,7 +70,6 @@ export async function onRequestPut(context: any) {
       args: [
         name,
         price,
-        priceSecondary,
         description,
         imagePath,
         imagePath,
@@ -90,15 +80,6 @@ export async function onRequestPut(context: any) {
         id,
       ],
     });
-
-    try {
-      await updateProduct();
-    } catch {
-      try {
-        await client.execute("ALTER TABLE products ADD COLUMN price_secondary REAL DEFAULT NULL;");
-      } catch {}
-      await updateProduct();
-    }
 
     const removedUrls = oldUrls.filter((u) => !nextUrls.has(u));
     if (removedUrls.length > 0) {

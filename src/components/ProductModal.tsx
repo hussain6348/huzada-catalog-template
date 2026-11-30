@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import type { Product, BusinessInfo } from '../lib/types';
+import type { Product } from '../lib/types';
 import {
   X,
   Plus,
@@ -13,14 +13,11 @@ import {
 } from 'lucide-react';
 import { clientConfig } from '../config/client';
 import { getProductPrimaryImage, resolveImageUrl, handleImageError } from '../lib/products';
-import { hasSecondaryCurrency, resolveItemPrice } from '../lib/businessInfo';
 
 export interface ProductModalProps {
   product: Product | null;
   isOpen: boolean;
   currencySymbol?: string;
-  activeCurrencyCode?: string;
-  businessInfo?: Partial<BusinessInfo>;
   onClose: () => void;
   onAddToCart?: (product: Product, quantity?: number) => void;
   onOpenLightbox?: (product: Product, index?: number) => void;
@@ -30,8 +27,6 @@ export function ProductModal({
   product,
   isOpen,
   currencySymbol,
-  activeCurrencyCode,
-  businessInfo,
   onClose,
   onAddToCart,
   onOpenLightbox,
@@ -83,9 +78,8 @@ export function ProductModal({
   const images = rawImages.length > 0 ? rawImages : [primaryImg];
 
   const currentImg = images[selectedImgIdx] || primaryImg;
-  const resolved = resolveItemPrice(product, activeCurrencyCode, businessInfo);
-  const effectiveCurrency = resolved.currencySymbol || currencySymbol || clientConfig.currencySymbol || 'Rs.';
-  const totalPrice = (resolved.price || 0) * quantity;
+  const effectiveCurrency = currencySymbol || clientConfig.currencySymbol || 'Rs.';
+  const totalPrice = (product.price || 0) * quantity;
 
   const handlePrevImg = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -261,15 +255,15 @@ export function ProductModal({
           <div className="pt-3 border-t border-[var(--theme-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
             <div>
               <span className="text-[10px] text-[var(--theme-text-subtle)] block uppercase font-mono tracking-wider">
-                Unit Price{resolved.isFallback && hasSecondaryCurrency(businessInfo) ? ` (${resolved.currencyCode})` : ''}
+                Unit Price
               </span>
               <div className="flex items-baseline gap-2">
                 <span className="text-lg sm:text-xl font-bold text-[var(--theme-text)] tabular-nums font-mono">
-                  {resolved.formattedPrice}
+                  {effectiveCurrency} {product.price.toLocaleString()}
                 </span>
                 {quantity > 1 && (
                   <span className="text-xs font-mono text-[var(--theme-text-muted)]">
-                    (Total: {resolved.currencySymbol}{totalPrice.toLocaleString()})
+                    (Total: {effectiveCurrency} {totalPrice.toLocaleString()})
                   </span>
                 )}
               </div>

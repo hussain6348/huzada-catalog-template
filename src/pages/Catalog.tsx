@@ -11,13 +11,7 @@ import {
 import { CatalogEngine } from '../components/CatalogEngine';
 import { HeaderBagButton } from '../components/HeaderBagButton';
 import { clientConfig } from '../config/client';
-import {
-  getStoredBusinessInfo,
-  fetchBusinessInfo,
-  BUSINESS_INFO_UPDATED_EVENT,
-  hasSecondaryCurrency,
-  resolveItemPrice,
-} from '../lib/businessInfo';
+import { getStoredBusinessInfo, fetchBusinessInfo, BUSINESS_INFO_UPDATED_EVENT } from '../lib/businessInfo';
 import type { BusinessInfo, Product } from '../lib/types';
 
 export function Catalog() {
@@ -26,54 +20,9 @@ export function Catalog() {
     name: string;
     category?: string;
     price: number;
-    price_secondary?: number | null;
     images: string[];
     index: number;
   } | null>(null);
-
-  const [activeCurrencyCode, setActiveCurrencyCode] = useState(() => {
-    try {
-      const stored = localStorage.getItem('waas_store_currency');
-      if (stored && hasSecondaryCurrency(businessInfo)) {
-        const p = (businessInfo.currency || 'USD').trim().toUpperCase();
-        const s = (businessInfo.secondaryCurrency || '').trim().toUpperCase();
-        if (stored.toUpperCase() === s) return s;
-        if (stored.toUpperCase() === p) return p;
-      }
-    } catch {}
-    return (businessInfo?.currency || 'USD').trim().toUpperCase();
-  });
-
-  useEffect(() => {
-    const handleCurrencySync = () => {
-      try {
-        const stored = localStorage.getItem('waas_store_currency');
-        if (stored && hasSecondaryCurrency(businessInfo)) {
-          const s = (businessInfo.secondaryCurrency || '').trim().toUpperCase();
-          const p = (businessInfo.currency || 'USD').trim().toUpperCase();
-          if (stored.toUpperCase() === s) setActiveCurrencyCode(s);
-          else if (stored.toUpperCase() === p) setActiveCurrencyCode(p);
-        } else {
-          setActiveCurrencyCode((businessInfo?.currency || 'USD').trim().toUpperCase());
-        }
-      } catch {}
-    };
-    window.addEventListener('storage', handleCurrencySync);
-    window.addEventListener('waas_currency_changed', handleCurrencySync);
-    return () => {
-      window.removeEventListener('storage', handleCurrencySync);
-      window.removeEventListener('waas_currency_changed', handleCurrencySync);
-    };
-  }, [businessInfo]);
-
-  const handleSwitchCurrency = (targetCode: string) => {
-    const code = targetCode.trim().toUpperCase();
-    setActiveCurrencyCode(code);
-    try {
-      localStorage.setItem('waas_store_currency', code);
-      window.dispatchEvent(new CustomEvent('waas_currency_changed', { detail: code }));
-    } catch {}
-  };
 
   useEffect(() => {
     fetchBusinessInfo().then((info) => {
@@ -100,7 +49,6 @@ export function Catalog() {
           name: product.name,
           category: product.category,
           price: product.price,
-          price_secondary: product.price_secondary,
           images: imgs.length > 0 ? imgs : [],
           index: index || 0,
         });
@@ -155,13 +103,7 @@ export function Catalog() {
     }
   }, [lightboxProduct]);
 
-  const isSecondaryActive =
-    hasSecondaryCurrency(businessInfo) &&
-    activeCurrencyCode === (businessInfo.secondaryCurrency || '').trim().toUpperCase();
-
-  const effectiveCurrency = isSecondaryActive
-    ? (businessInfo.secondaryCurrencySymbol || '$').trim()
-    : (businessInfo.currencySymbol || clientConfig.currencySymbol || 'Rs.').trim();
+  const effectiveCurrency = businessInfo?.currencySymbol || clientConfig.currencySymbol || 'Rs.';
 
   return (
     <div className="min-h-screen bg-[var(--theme-bg)] font-sans text-[var(--theme-text)] flex flex-col">
@@ -188,32 +130,6 @@ export function Catalog() {
 
           {/* Navigation Links */}
           <nav className="flex items-center gap-2 sm:gap-3 text-xs font-semibold shrink-0">
-            {hasSecondaryCurrency(businessInfo) && (
-              <div className="inline-flex items-center rounded-full p-0.5 border border-[var(--theme-border)] bg-[var(--theme-surface)] text-xs font-mono shrink-0 shadow-xs">
-                <button
-                  type="button"
-                  onClick={() => handleSwitchCurrency(businessInfo.currency || 'USD')}
-                  className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                    activeCurrencyCode === (businessInfo.currency || 'USD').trim().toUpperCase()
-                      ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] shadow-xs'
-                      : 'text-[var(--theme-text)] opacity-70 hover:opacity-100'
-                  }`}
-                >
-                  {(businessInfo.currency || 'USD').trim().toUpperCase()}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSwitchCurrency(businessInfo.secondaryCurrency || '')}
-                  className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                    activeCurrencyCode === (businessInfo.secondaryCurrency || '').trim().toUpperCase()
-                      ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] shadow-xs'
-                      : 'text-[var(--theme-text)] opacity-70 hover:opacity-100'
-                  }`}
-                >
-                  {(businessInfo.secondaryCurrency || '').trim().toUpperCase()}
-                </button>
-              </div>
-            )}
             <Link
               to="/"
               className="inline-flex items-center gap-1.5 border border-[var(--theme-border)] hover:border-[var(--theme-border-strong)] bg-[var(--theme-surface)] hover:bg-[var(--theme-surface-subtle)] px-2.5 sm:px-3 py-1.5 rounded-[var(--theme-radius-inner)] text-[var(--theme-text)] transition-colors shadow-2xs cursor-pointer font-medium"
@@ -261,7 +177,6 @@ export function Catalog() {
 
         {/* All Products Catalog Engine: Category Tab Sidebar + Paginated Right Pane (16 items/page) */}
         <CatalogEngine
-          businessInfo={businessInfo}
           currencySymbol={effectiveCurrency}
           layoutMode="all-products"
           pageSize={16}
@@ -274,7 +189,6 @@ export function Catalog() {
               name: prod.name,
               category: prod.category,
               price: prod.price,
-              price_secondary: prod.price_secondary,
               images: imgs.length > 0 ? imgs : [],
               index: idx || 0,
             });
@@ -297,7 +211,7 @@ export function Catalog() {
                 {lightboxProduct.name}
               </h3>
               <p className="text-xs text-zinc-400 font-mono mt-0.5">
-                {lightboxProduct.category ? `${lightboxProduct.category} · ` : ''}{resolveItemPrice(lightboxProduct, activeCurrencyCode, businessInfo).formattedPrice}
+                {lightboxProduct.category} · {effectiveCurrency} {lightboxProduct.price.toLocaleString()}
               </p>
             </div>
             <button

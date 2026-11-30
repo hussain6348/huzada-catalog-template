@@ -12,23 +12,9 @@ async function ensureOrdersTable(db: any) {
       items TEXT,
       total REAL,
       status TEXT DEFAULT 'pending',
-      created_at TEXT,
-      currency TEXT,
-      currency_symbol TEXT
+      created_at TEXT
     )
   `);
-  const addCol = async (sql: string) => {
-    try {
-      await db.execute(sql);
-    } catch (e: any) {
-      const m = String(e?.message || "").toLowerCase();
-      if (!m.includes("duplicate column") && !m.includes("already exists")) {
-        throw e;
-      }
-    }
-  };
-  await addCol("ALTER TABLE orders ADD COLUMN currency TEXT;");
-  await addCol("ALTER TABLE orders ADD COLUMN currency_symbol TEXT;");
 }
 
 export const onRequestGet = async (context: any) => {
@@ -81,7 +67,7 @@ export const onRequestGet = async (context: any) => {
         const hasMore = page < totalPages;
 
         const result = await db.execute({
-          sql: `SELECT id, customer_name, customer_phone, customer_address, notes, items, total, status, created_at, currency, currency_symbol 
+          sql: `SELECT id, customer_name, customer_phone, customer_address, notes, items, total, status, created_at 
                 FROM orders ${whereSql} 
                 ORDER BY rowid DESC 
                 LIMIT ? OFFSET ?`,
@@ -129,8 +115,6 @@ export const onRequestGet = async (context: any) => {
           total: Number(r.total || 0),
           status: String(r.status || "pending"),
           createdAt: String(r.created_at || new Date().toISOString()),
-          currency: r.currency ? String(r.currency) : undefined,
-          currencySymbol: r.currency_symbol ? String(r.currency_symbol) : undefined,
         };
       });
 

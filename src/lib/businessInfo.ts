@@ -17,8 +17,6 @@ export function parseInitialTextConfig(raw: any = {}): Partial<BusinessInfo> {
     phone: raw.display_phone || raw.displayPhone || raw.phone,
     currency: raw.currency_code || raw.currencyCode || raw.currency,
     currencySymbol: raw.currency_symbol || raw.currencySymbol,
-    secondaryCurrency: raw.secondary_currency_code || raw.secondary_currency || raw.secondaryCurrencyCode || raw.secondaryCurrency,
-    secondaryCurrencySymbol: raw.secondary_currency_symbol || raw.secondary_currency_symbol || raw.secondaryCurrencySymbol,
     address: raw.studio_address || raw.studioAddress || raw.address,
     hours: raw.operating_hours || raw.operatingHours || raw.hours,
     mapsUrl: raw.google_maps_link || raw.googleMapsLink || raw.mapsUrl,
@@ -42,8 +40,6 @@ export const DEFAULT_BUSINESS_INFO: BusinessInfo = {
   phone: parsedInitial.phone || '+1 (409) 256-3597',
   currency: parsedInitial.currency || 'USD',
   currencySymbol: parsedInitial.currencySymbol || '$',
-  secondaryCurrency: parsedInitial.secondaryCurrency || '',
-  secondaryCurrencySymbol: parsedInitial.secondaryCurrencySymbol || '',
   address: parsedInitial.address || '811 6th St N #200, Texas City, TX 77590',
   hours: parsedInitial.hours || 'Mon–Sat, 9:00 AM – 6:00 PM',
   rating: parsedInitial.rating || '4.9',
@@ -152,63 +148,4 @@ export async function persistBusinessInfo(info: BusinessInfo): Promise<void> {
   } catch (err) {
     console.warn('[WaaS] Business info remote save failed (local save preserved):', err);
   }
-}
-
-// ─── Dual-Currency Helpers ──────────────────────────────────────────────────
-
-export function hasSecondaryCurrency(biz?: Partial<BusinessInfo> | null): boolean {
-  if (!biz) return false;
-  const p = (biz.currency || '').trim().toUpperCase();
-  const s = (biz.secondaryCurrency || '').trim().toUpperCase();
-  const sym = (biz.secondaryCurrencySymbol || '').trim();
-  return Boolean(s && sym && s !== p);
-}
-
-export interface ResolvedPrice {
-  price: number;
-  formattedPrice: string;
-  currencyCode: string;
-  currencySymbol: string;
-  isFallback: boolean;
-}
-
-export function resolveItemPrice(
-  item: { price?: number | string | null; price_secondary?: number | string | null } | null | undefined,
-  activeCurrencyCode?: string | null,
-  biz?: Partial<BusinessInfo> | null
-): ResolvedPrice {
-  const safeBiz = biz || {};
-  const primaryCode = (safeBiz.currency || 'USD').trim().toUpperCase();
-  const primarySymbol = safeBiz.currencySymbol || '$';
-  const secondaryCode = (safeBiz.secondaryCurrency || '').trim().toUpperCase();
-  const secondarySymbol = safeBiz.secondaryCurrencySymbol || '';
-  const currentCode = (activeCurrencyCode || primaryCode).trim().toUpperCase();
-  const secondaryActive = Boolean(hasSecondaryCurrency(safeBiz) && currentCode === secondaryCode);
-
-  const primaryPrice = (item?.price != null && Number.isFinite(Number(item.price)) && Number(item.price) >= 0)
-    ? Number(item.price)
-    : 0;
-  const secondaryPrice = (item?.price_secondary != null && Number.isFinite(Number(item.price_secondary)) && Number(item.price_secondary) >= 0)
-    ? Number(item.price_secondary)
-    : null;
-
-  if (secondaryActive && secondaryPrice != null && secondaryPrice > 0) {
-    return {
-      price: secondaryPrice,
-      formattedPrice: `${secondarySymbol}${secondaryPrice.toLocaleString()}`,
-      currencyCode: secondaryCode,
-      currencySymbol: secondarySymbol,
-      isFallback: false,
-    };
-  }
-
-  // When secondary price is blank/null, fall back safely to primary currency price & symbol/code
-  const isFallback = secondaryActive && (secondaryPrice == null || secondaryPrice === 0);
-  return {
-    price: primaryPrice,
-    formattedPrice: `${primarySymbol}${primaryPrice.toLocaleString()}`,
-    currencyCode: primaryCode,
-    currencySymbol: primarySymbol,
-    isFallback,
-  };
 }

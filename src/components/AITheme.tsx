@@ -18,7 +18,7 @@ import { HeaderBagButton } from './HeaderBagButton';
 import { openCartDrawer } from '../lib/cart';
 import type { Product } from '../lib/types';
 import { clientConfig } from '../config/client';
-import { DEFAULT_BUSINESS_INFO, hasSecondaryCurrency, resolveItemPrice } from '../lib/businessInfo';
+import { DEFAULT_BUSINESS_INFO } from '../lib/businessInfo';
 import {
   fetchThemePayload,
   applyAndPersistTheme,
@@ -55,8 +55,6 @@ export interface BusinessInfo {
   phone?: string;
   currency?: string;
   currencySymbol?: string;
-  secondaryCurrency?: string;
-  secondaryCurrencySymbol?: string;
   address?: string;
   hours?: string;
   rating?: string;
@@ -260,61 +258,11 @@ export default function AITheme({
     AUD: '$',
   };
 
-  const [activeCurrencyCode, setActiveCurrencyCode] = useState(() => {
-    try {
-      const stored = localStorage.getItem('waas_store_currency');
-      if (stored && hasSecondaryCurrency(businessInfo)) {
-        const p = (businessInfo.currency || 'USD').trim().toUpperCase();
-        const s = (businessInfo.secondaryCurrency || '').trim().toUpperCase();
-        if (stored.toUpperCase() === s) return s;
-        if (stored.toUpperCase() === p) return p;
-      }
-    } catch {}
-    return (businessInfo?.currency || 'USD').trim().toUpperCase();
-  });
-
-  useEffect(() => {
-    const handleCurrencySync = () => {
-      try {
-        const stored = localStorage.getItem('waas_store_currency');
-        if (stored && hasSecondaryCurrency(businessInfo)) {
-          const s = (businessInfo.secondaryCurrency || '').trim().toUpperCase();
-          const p = (businessInfo.currency || 'USD').trim().toUpperCase();
-          if (stored.toUpperCase() === s) setActiveCurrencyCode(s);
-          else if (stored.toUpperCase() === p) setActiveCurrencyCode(p);
-        } else {
-          setActiveCurrencyCode((businessInfo?.currency || 'USD').trim().toUpperCase());
-        }
-      } catch {}
-    };
-    window.addEventListener('storage', handleCurrencySync);
-    window.addEventListener('waas_currency_changed', handleCurrencySync);
-    return () => {
-      window.removeEventListener('storage', handleCurrencySync);
-      window.removeEventListener('waas_currency_changed', handleCurrencySync);
-    };
-  }, [businessInfo]);
-
-  const handleSwitchCurrency = (targetCode: string) => {
-    const code = targetCode.trim().toUpperCase();
-    setActiveCurrencyCode(code);
-    try {
-      localStorage.setItem('waas_store_currency', code);
-      window.dispatchEvent(new CustomEvent('waas_currency_changed', { detail: code }));
-    } catch {}
-  };
-
-  const isSecondaryActive =
-    hasSecondaryCurrency(businessInfo) &&
-    activeCurrencyCode === (businessInfo.secondaryCurrency || '').trim().toUpperCase();
-
-  const currencyCode = isSecondaryActive
-    ? (businessInfo.secondaryCurrency || '').trim().toUpperCase()
-    : (businessInfo.currency || 'USD').trim().toUpperCase();
-
-  const currencySymbol = isSecondaryActive
-    ? (businessInfo.secondaryCurrencySymbol || CURRENCY_SYMBOLS[currencyCode] || '$').trim()
-    : (businessInfo.currencySymbol || CURRENCY_SYMBOLS[currencyCode] || '$').trim();
+  const currencyCode = businessInfo.currency || 'USD';
+  const currencySymbol =
+    businessInfo.currencySymbol ||
+    CURRENCY_SYMBOLS[currencyCode] ||
+    (currencyCode === 'PKR' ? 'Rs.' : '$');
 
   const biz = {
     name: businessInfo.name || DEFAULT_BUSINESS_INFO.name || clientConfig.businessName || 'Huzada Storefront',
@@ -674,34 +622,6 @@ export default function AITheme({
 
             {/* Right: CTA Button & Mobile Hamburger Toggle */}
             <div className="shrink-0 lg:flex-1 flex items-center justify-end gap-2 sm:gap-2.5">
-              {/* Currency Switcher (Rendered ONLY when 2 currencies configured) */}
-              {hasSecondaryCurrency(businessInfo) && (
-                <div className="inline-flex items-center rounded-full p-0.5 border border-[var(--theme-border)] bg-[var(--theme-surface)] text-xs font-mono shrink-0 shadow-xs">
-                  <button
-                    type="button"
-                    onClick={() => handleSwitchCurrency(businessInfo.currency || 'USD')}
-                    className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                      activeCurrencyCode === (businessInfo.currency || 'USD').trim().toUpperCase()
-                        ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] shadow-xs'
-                        : 'text-[var(--theme-text)] opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    {(businessInfo.currency || 'USD').trim().toUpperCase()}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSwitchCurrency(businessInfo.secondaryCurrency || '')}
-                    className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                      activeCurrencyCode === (businessInfo.secondaryCurrency || '').trim().toUpperCase()
-                        ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] shadow-xs'
-                        : 'text-[var(--theme-text)] opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    {(businessInfo.secondaryCurrency || '').trim().toUpperCase()}
-                  </button>
-                </div>
-              )}
-
               <HeaderBagButton
                 onClick={() => {
                   setIsMenuOpen(false);
@@ -799,36 +719,6 @@ export default function AITheme({
             </nav>
 
             <div className="pt-4 space-y-3">
-              {hasSecondaryCurrency(businessInfo) && (
-                <div className="flex items-center justify-between p-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
-                  <span className="text-xs font-medium text-[var(--theme-text-muted)]">Currency</span>
-                  <div className="inline-flex items-center rounded-full p-0.5 border border-[var(--theme-border)] bg-[var(--theme-surface-subtle)] text-xs font-mono">
-                    <button
-                      type="button"
-                      onClick={() => handleSwitchCurrency(businessInfo.currency || 'USD')}
-                      className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                        activeCurrencyCode === (businessInfo.currency || 'USD').trim().toUpperCase()
-                          ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] shadow-xs'
-                          : 'text-[var(--theme-text)] opacity-70 hover:opacity-100'
-                      }`}
-                    >
-                      {(businessInfo.currency || 'USD').trim().toUpperCase()}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSwitchCurrency(businessInfo.secondaryCurrency || '')}
-                      className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                        activeCurrencyCode === (businessInfo.secondaryCurrency || '').trim().toUpperCase()
-                          ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] shadow-xs'
-                          : 'text-[var(--theme-text)] opacity-70 hover:opacity-100'
-                      }`}
-                    >
-                      {(businessInfo.secondaryCurrency || '').trim().toUpperCase()}
-                    </button>
-                  </div>
-                </div>
-              )}
-
               <HeaderBagButton
                 className="w-full justify-center !py-3.5 !text-base"
                 onClick={() => {
@@ -1165,7 +1055,6 @@ export default function AITheme({
             <div className="pt-2">
               <CatalogEngine
                 products={safeProducts.length > 0 ? safeProducts : undefined}
-                businessInfo={businessInfo}
                 currencySymbol={currencySymbol}
                 onOpenLightbox={onOpenLightbox}
                 layoutMode="home-preview"
@@ -1198,7 +1087,7 @@ export default function AITheme({
                         <span>{item?.name || 'Featured Product'}</span>
                         {item?.price !== undefined && (
                           <span className="ml-2 font-mono font-bold text-[var(--theme-primary)]">
-                            · {resolveItemPrice(item, activeCurrencyCode, businessInfo).formattedPrice}
+                            · {formatPrice(item.price, biz.currencySymbol)}
                           </span>
                         )}
                         <span className="mx-4 text-[var(--theme-primary)] opacity-40">✦</span>
@@ -1211,7 +1100,7 @@ export default function AITheme({
                         <span>{item?.name || 'Featured Product'}</span>
                         {item?.price !== undefined && (
                           <span className="ml-2 font-mono font-bold text-[var(--theme-primary)]">
-                            · {resolveItemPrice(item, activeCurrencyCode, businessInfo).formattedPrice}
+                            · {formatPrice(item.price, biz.currencySymbol)}
                           </span>
                         )}
                         <span className="mx-4 text-[var(--theme-primary)] opacity-40">✦</span>

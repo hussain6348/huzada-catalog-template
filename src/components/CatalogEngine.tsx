@@ -18,7 +18,7 @@ import {
   RefreshCw,
   AlertTriangle,
 } from 'lucide-react';
-import type { Product, CartItem, BusinessInfo } from '../lib/types';
+import type { Product, CartItem } from '../lib/types';
 import {
   getStoredCart,
   saveStoredCart,
@@ -34,19 +34,12 @@ import {
   selectCategoryDividedProducts,
 } from '../lib/products';
 import { clientConfig } from '../config/client';
-import {
-  getStoredBusinessInfo,
-  BUSINESS_INFO_UPDATED_EVENT,
-  hasSecondaryCurrency,
-  resolveItemPrice,
-} from '../lib/businessInfo';
 import { ProductCard } from './ProductCard';
 import { ProductModal } from './ProductModal';
 import { CheckoutModal } from './CheckoutModal';
 
 export interface CatalogEngineProps {
   products?: Product[];
-  businessInfo?: Partial<BusinessInfo>;
   currencySymbol?: string;
   onOrderSuccess?: (orderId: string) => void;
   onOpenLightbox?: (product: Product, index?: number) => void;
@@ -57,7 +50,6 @@ export interface CatalogEngineProps {
 
 export function CatalogEngine({
   products: initialProducts,
-  businessInfo: propBusinessInfo,
   currencySymbol,
   onOrderSuccess,
   onOpenLightbox,
@@ -151,66 +143,7 @@ export function CatalogEngine({
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
   const [currentPage, setCurrentPage] = useState<number>(1);
 
-  const [businessInfoState, setBusinessInfoState] = useState<Partial<BusinessInfo>>(() => {
-    return propBusinessInfo || getStoredBusinessInfo();
-  });
-
-  useEffect(() => {
-    if (propBusinessInfo) {
-      setBusinessInfoState(propBusinessInfo);
-    }
-  }, [propBusinessInfo]);
-
-  useEffect(() => {
-    const handleBiz = (e: any) => {
-      if (e?.detail) setBusinessInfoState(e.detail);
-    };
-    window.addEventListener(BUSINESS_INFO_UPDATED_EVENT, handleBiz);
-    return () => window.removeEventListener(BUSINESS_INFO_UPDATED_EVENT, handleBiz);
-  }, []);
-
-  const [activeCurrencyCode, setActiveCurrencyCode] = useState(() => {
-    try {
-      const stored = localStorage.getItem('waas_store_currency');
-      if (stored && hasSecondaryCurrency(businessInfoState)) {
-        const p = (businessInfoState.currency || 'USD').trim().toUpperCase();
-        const s = (businessInfoState.secondaryCurrency || '').trim().toUpperCase();
-        if (stored.toUpperCase() === s) return s;
-        if (stored.toUpperCase() === p) return p;
-      }
-    } catch {}
-    return (businessInfoState?.currency || 'USD').trim().toUpperCase();
-  });
-
-  useEffect(() => {
-    const handleCurrencySync = () => {
-      try {
-        const stored = localStorage.getItem('waas_store_currency');
-        if (stored && hasSecondaryCurrency(businessInfoState)) {
-          const s = (businessInfoState.secondaryCurrency || '').trim().toUpperCase();
-          const p = (businessInfoState.currency || 'USD').trim().toUpperCase();
-          if (stored.toUpperCase() === s) setActiveCurrencyCode(s);
-          else if (stored.toUpperCase() === p) setActiveCurrencyCode(p);
-        } else {
-          setActiveCurrencyCode((businessInfoState?.currency || 'USD').trim().toUpperCase());
-        }
-      } catch {}
-    };
-    window.addEventListener('storage', handleCurrencySync);
-    window.addEventListener('waas_currency_changed', handleCurrencySync);
-    return () => {
-      window.removeEventListener('storage', handleCurrencySync);
-      window.removeEventListener('waas_currency_changed', handleCurrencySync);
-    };
-  }, [businessInfoState]);
-
-  const isSecondaryActive =
-    hasSecondaryCurrency(businessInfoState) &&
-    activeCurrencyCode === (businessInfoState.secondaryCurrency || '').trim().toUpperCase();
-
-  const effectiveCurrency = isSecondaryActive
-    ? (businessInfoState.secondaryCurrencySymbol || currencySymbol || clientConfig.currencySymbol || '$').trim()
-    : (currencySymbol || businessInfoState.currencySymbol || clientConfig.currencySymbol || 'Rs.').trim();
+  const effectiveCurrency = currencySymbol || clientConfig.currencySymbol || 'Rs.';
 
   // Derived category list with accurate product counts
   // In all-products mode: strictly category-divided (no "All" tab)
@@ -396,11 +329,8 @@ export function CatalogEngine({
 
   const cartTotal = useMemo(() => {
     if (!Array.isArray(cart)) return 0;
-    return cart.reduce((sum, item) => {
-      const resolved = resolveItemPrice(item, activeCurrencyCode, businessInfoState);
-      return sum + ((resolved.price || 0) * (item.quantity || 1));
-    }, 0);
-  }, [cart, activeCurrencyCode, businessInfoState]);
+    return cart.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0);
+  }, [cart]);
 
   // Lock background body scroll while cart drawer is open
   useEffect(() => {
@@ -440,7 +370,6 @@ export function CatalogEngine({
           id: product.id,
           name: product.name,
           price: product.price,
-          price_secondary: product.price_secondary,
           quantity: Math.max(1, quantity),
           image: getProductPrimaryImage(product),
           images: product.images,
@@ -743,8 +672,6 @@ export function CatalogEngine({
                         product={product}
                         inCart={inCart}
                         currencySymbol={effectiveCurrency}
-                        activeCurrencyCode={activeCurrencyCode}
-                        businessInfo={businessInfoState}
                         onAddToCart={() => addToCart(product)}
                         onUpdateQuantity={(delta) => updateQuantity(product.id, delta)}
                         onSelect={() => setSelectedProduct(product)}
@@ -932,8 +859,6 @@ export function CatalogEngine({
                       product={product}
                       inCart={inCart}
                       currencySymbol={effectiveCurrency}
-                      activeCurrencyCode={activeCurrencyCode}
-                      businessInfo={businessInfoState}
                       onAddToCart={() => addToCart(product)}
                       onUpdateQuantity={(delta) => updateQuantity(product.id, delta)}
                       onSelect={() => setSelectedProduct(product)}
@@ -1049,7 +974,6 @@ export function CatalogEngine({
                   <div className="space-y-3 pt-1">
                     {cart.map((item) => {
                       const itemImg = getProductPrimaryImage(item);
-                      const itemPrice = resolveItemPrice(item, activeCurrencyCode, businessInfoState);
                       return (
                         <div
                           key={item.id}
@@ -1069,7 +993,7 @@ export function CatalogEngine({
                               {item.name}
                             </h5>
                             <p className="text-[11px] text-[var(--theme-text-muted)] font-mono tabular-nums">
-                              {itemPrice.formattedPrice} ×{' '}
+                              {effectiveCurrency} {item.price.toLocaleString()} ×{' '}
                               {item.quantity}
                             </p>
                           </div>
@@ -1148,8 +1072,6 @@ export function CatalogEngine({
         product={selectedProduct}
         isOpen={!!selectedProduct}
         currencySymbol={effectiveCurrency}
-        activeCurrencyCode={activeCurrencyCode}
-        businessInfo={businessInfoState}
         onClose={() => setSelectedProduct(null)}
         onAddToCart={(prod, qty) => addToCart(prod, qty)}
         onOpenLightbox={onOpenLightbox}
@@ -1161,9 +1083,7 @@ export function CatalogEngine({
         onClose={() => setIsCheckoutOpen(false)}
         items={cart}
         total={cartTotal}
-        currencyCode={activeCurrencyCode}
         currencySymbol={effectiveCurrency}
-        businessInfo={businessInfoState}
         onComplete={() => {
           setCart([]);
           setIsCheckoutOpen(false);
