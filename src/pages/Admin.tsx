@@ -61,6 +61,7 @@ import {
   persistBusinessInfo,
   saveImageSlot,
   BUSINESS_INFO_UPDATED_EVENT,
+  hasSecondaryCurrency,
 } from '../lib/businessInfo';
 import { applyAndPersistTheme, persistThemeSnapshot } from '../lib/themeCache';
 import {
@@ -393,6 +394,7 @@ export function Admin({ onLogout }: AdminProps = {}) {
     category: string;
     customCategory: string;
     price: number;
+    price_secondary?: number | string | null;
     description: string;
     images: string[];
     stock: number;
@@ -402,6 +404,7 @@ export function Admin({ onLogout }: AdminProps = {}) {
     category: 'Workspace',
     customCategory: '',
     price: 1200,
+    price_secondary: '',
     description: '',
     images: [],
     stock: 15,
@@ -823,6 +826,7 @@ export function Admin({ onLogout }: AdminProps = {}) {
       category: 'Workspace',
       customCategory: '',
       price: 1200,
+      price_secondary: '',
       description: '',
       images: [],
       stock: 15,
@@ -848,6 +852,7 @@ export function Admin({ onLogout }: AdminProps = {}) {
       category: isStandard ? prod.category : 'Custom',
       customCategory: isStandard ? '' : prod.category,
       price: prod.price,
+      price_secondary: prod.price_secondary != null ? prod.price_secondary : '',
       description: prod.description || '',
       images: existingImages,
       stock: prod.stock ?? 10,
@@ -885,11 +890,21 @@ export function Admin({ onLogout }: AdminProps = {}) {
 
     const finalImages = productForm.images.slice(0, 5);
 
+    const rawPriceSec = productForm.price_secondary;
+    let cleanPriceSec: number | null = null;
+    if (rawPriceSec !== '' && rawPriceSec != null) {
+      const parsed = Number(rawPriceSec);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        cleanPriceSec = parsed;
+      }
+    }
+
     const productPayload: Product = {
       id: editingProduct ? editingProduct.id : `prod-${Date.now().toString().slice(-6)}`,
       name: productForm.name.trim(),
       category: finalCategory,
       price: Number(productForm.price),
+      price_secondary: cleanPriceSec,
       description: productForm.description.trim(),
       images: finalImages,
       image: finalImages[0] || '',
@@ -2148,33 +2163,86 @@ export function Admin({ onLogout }: AdminProps = {}) {
                   </div>
                 </div>
 
-                {/* Currency Code & Symbol */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {/* Primary & Secondary Currencies */}
+                <div className="space-y-3 p-3.5 bg-zinc-50/80 border border-zinc-200/80 rounded-xl">
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1">
-                      Currency Code <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      required
-                      type="text"
-                      value={businessInfo.currency}
-                      onChange={e => setBusinessInfo({ ...businessInfo, currency: e.target.value })}
-                      placeholder="e.g. USD, PKR, AED"
-                      className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
-                    />
+                    <h4 className="text-xs font-bold text-zinc-800 uppercase tracking-wider">Currency Configuration</h4>
+                    <p className="text-[11px] text-zinc-500 mt-0.5">
+                      Configure your primary store currency. Optionally configure a 2nd currency to enable an automated storefront switcher and per-currency item pricing.
+                    </p>
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1">
-                      Currency Symbol <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      required
-                      type="text"
-                      value={businessInfo.currencySymbol}
-                      onChange={e => setBusinessInfo({ ...businessInfo, currencySymbol: e.target.value })}
-                      placeholder="e.g. $, Rs., د.إ"
-                      className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
-                    />
+
+                  {/* Primary Currency */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                        Primary Currency Code <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        required
+                        type="text"
+                        value={businessInfo.currency || ''}
+                        onChange={e => setBusinessInfo({ ...businessInfo, currency: e.target.value.trim().toUpperCase() })}
+                        placeholder="e.g. USD, PKR, AED"
+                        className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                        Primary Currency Symbol <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        required
+                        type="text"
+                        value={businessInfo.currencySymbol || ''}
+                        onChange={e => setBusinessInfo({ ...businessInfo, currencySymbol: e.target.value.trim() })}
+                        placeholder="e.g. $, Rs., د.إ"
+                        className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Secondary Currency (Optional) */}
+                  <div className="pt-2 border-t border-zinc-200/60">
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="block text-xs font-semibold text-zinc-700">
+                        Secondary Currency <span className="text-zinc-400 font-normal">(Optional)</span>
+                      </label>
+                      {(businessInfo.secondaryCurrency || businessInfo.secondaryCurrencySymbol) && (
+                        <button
+                          type="button"
+                          onClick={() => setBusinessInfo({ ...businessInfo, secondaryCurrency: '', secondaryCurrencySymbol: '' })}
+                          className="text-[11px] text-red-600 hover:text-red-800 font-medium underline cursor-pointer"
+                        >
+                          Clear 2nd Currency
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <input
+                          type="text"
+                          value={businessInfo.secondaryCurrency || ''}
+                          onChange={e => setBusinessInfo({ ...businessInfo, secondaryCurrency: e.target.value.trim().toUpperCase() })}
+                          placeholder="2nd Code (e.g. EUR, PKR)"
+                          className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
+                        />
+                      </div>
+                      <div>
+                        <input
+                          type="text"
+                          value={businessInfo.secondaryCurrencySymbol || ''}
+                          onChange={e => setBusinessInfo({ ...businessInfo, secondaryCurrencySymbol: e.target.value.trim() })}
+                          placeholder="2nd Symbol (e.g. €, Rs.)"
+                          className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
+                        />
+                      </div>
+                    </div>
+                    {Boolean(businessInfo.secondaryCurrency && businessInfo.currency && businessInfo.secondaryCurrency.trim().toUpperCase() === businessInfo.currency.trim().toUpperCase()) && (
+                      <p className="text-[11px] text-amber-600 font-medium mt-1.5">
+                        ⚠️ 2nd currency code must be different from primary currency.
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -2703,37 +2771,70 @@ export function Admin({ onLogout }: AdminProps = {}) {
                 </div>
               )}
 
-              {/* Price & Stock */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Dynamic Currency Price Inputs */}
+              {hasSecondaryCurrency(businessInfo) ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-700 block mb-1">
+                      Price ({businessInfo.currencySymbol || '$'} - {(businessInfo.currency || 'USD').toUpperCase()}) <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      required
+                      placeholder="e.g. 120"
+                      value={productForm.price || ''}
+                      onChange={e => setProductForm(prev => ({ ...prev, price: Math.max(0, parseFloat(e.target.value) || 0) }))}
+                      className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 transition-colors font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-700 block mb-1">
+                      Price ({businessInfo.secondaryCurrencySymbol} - {(businessInfo.secondaryCurrency || '').toUpperCase()}) <span className="text-zinc-400 font-normal">(Optional)</span>
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      placeholder={`Optional - e.g. 75 (${businessInfo.secondaryCurrencySymbol})`}
+                      value={productForm.price_secondary === '' || productForm.price_secondary == null ? '' : productForm.price_secondary}
+                      onChange={e => setProductForm(prev => ({ ...prev, price_secondary: e.target.value === '' ? '' : Math.max(0, parseFloat(e.target.value) || 0) }))}
+                      className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 transition-colors font-mono"
+                    />
+                  </div>
+                </div>
+              ) : (
                 <div>
                   <label className="text-xs font-semibold text-zinc-700 block mb-1">
                     Price ({effectiveCurrencySymbol}) <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="number"
-                    min="1"
+                    min="0"
                     step="any"
                     required
                     value={productForm.price || ''}
-                    onChange={e => setProductForm(prev => ({ ...prev, price: parseFloat(e.target.value) || 0 }))}
+                    onChange={e => setProductForm(prev => ({ ...prev, price: Math.max(0, parseFloat(e.target.value) || 0) }))}
                     className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 transition-colors font-mono"
                   />
                 </div>
+              )}
 
-                <div>
-                  <label className="text-xs font-semibold text-zinc-700 block mb-1">
-                    Available Stock <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    required
-                    value={productForm.stock}
-                    onChange={e => setProductForm(prev => ({ ...prev, stock: parseInt(e.target.value, 10) || 0 }))}
-                    className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 transition-colors font-mono"
-                  />
-                </div>
+              {/* Available Stock */}
+              <div>
+                <label className="text-xs font-semibold text-zinc-700 block mb-1">
+                  Available Stock <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value={productForm.stock}
+                  onChange={e => setProductForm(prev => ({ ...prev, stock: parseInt(e.target.value, 10) || 0 }))}
+                  className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 transition-colors font-mono"
+                />
               </div>
 
               {/* Multi-Media Asset Gallery Upload */}

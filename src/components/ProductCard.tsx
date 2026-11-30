@@ -1,14 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
-import type { Product, CartItem } from '../lib/types';
+import type { Product, CartItem, BusinessInfo } from '../lib/types';
 import { Plus, Minus, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import { clientConfig } from '../config/client';
 import { getProductPrimaryImage, resolveImageUrl, handleImageError } from '../lib/products';
 import { optimizeUnsplashUrl, buildUnsplashSrcSet } from '../lib/imageOptimize';
+import { hasSecondaryCurrency, resolveItemPrice } from '../lib/businessInfo';
 
 export interface ProductCardProps {
   product: Product;
   inCart?: CartItem;
   currencySymbol?: string;
+  activeCurrencyCode?: string;
+  businessInfo?: Partial<BusinessInfo>;
   onAddToCart: () => void;
   onUpdateQuantity: (delta: number) => void;
   onSelect?: () => void;
@@ -19,6 +22,8 @@ export function ProductCard({
   product,
   inCart,
   currencySymbol,
+  activeCurrencyCode,
+  businessInfo,
   onAddToCart,
   onUpdateQuantity,
   onSelect,
@@ -116,6 +121,8 @@ export function ProductCard({
   const optimizedCardImg = optimizeUnsplashUrl(currentImg, 600, 75);
   const cardSrcSet = buildUnsplashSrcSet(currentImg, [400, 600], 75);
   const effectiveCurrency = currencySymbol || clientConfig.currencySymbol || 'Rs.';
+
+  const resolved = resolveItemPrice(product, activeCurrencyCode, businessInfo);
 
   return (
     <div
@@ -238,9 +245,11 @@ export function ProductCard({
 
         <div className="mt-4 pt-3 border-t border-[var(--theme-border)] flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <span className="text-[10px] text-[var(--theme-text-subtle)] block uppercase font-mono tracking-wider">Price</span>
+            <span className="text-[10px] text-[var(--theme-text-subtle)] block uppercase font-mono tracking-wider">
+              Price{resolved.isFallback && hasSecondaryCurrency(businessInfo) ? ` (${resolved.currencyCode})` : ''}
+            </span>
             <span className="text-sm sm:text-base font-bold text-[var(--theme-text)] tabular-nums font-mono truncate block">
-              {effectiveCurrency} {product.price.toLocaleString()}
+              {resolved.formattedPrice}
             </span>
           </div>
 

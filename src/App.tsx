@@ -17,7 +17,14 @@ const Catalog = React.lazy(() => import('./pages/Catalog').then(m => ({ default:
 const AdminLogin = React.lazy(() => import('./components/AdminLogin').then(m => ({ default: m.AdminLogin })));
 
 import { isAuthenticated, AUTH_CHANGE_EVENT } from './lib/auth';
-import { getStoredBusinessInfo, fetchBusinessInfo, DEFAULT_BUSINESS_INFO, BUSINESS_INFO_UPDATED_EVENT } from './lib/businessInfo';
+import {
+  getStoredBusinessInfo,
+  fetchBusinessInfo,
+  DEFAULT_BUSINESS_INFO,
+  BUSINESS_INFO_UPDATED_EVENT,
+  hasSecondaryCurrency,
+  resolveItemPrice,
+} from './lib/businessInfo';
 import { fetchProductsPayload } from './lib/products';
 import { parseJsonResponse } from './lib/safeJson';
 import {
@@ -75,7 +82,11 @@ function PublicStorefrontPortal() {
     };
     updateCurrency();
     window.addEventListener('storage', updateCurrency);
-    return () => window.removeEventListener('storage', updateCurrency);
+    window.addEventListener('waas_currency_changed', updateCurrency);
+    return () => {
+      window.removeEventListener('storage', updateCurrency);
+      window.removeEventListener('waas_currency_changed', updateCurrency);
+    };
   }, []);
 
   // 1. THE HYDRATION MANDATE: businessInfo initialized immediately from stored/initial data for zero-flicker frame-0 paint
@@ -98,12 +109,24 @@ function PublicStorefrontPortal() {
   const symbols: Record<string, string> = { USD: '$', EUR: '€', GBP: '£', PKR: 'Rs.', AED: 'AED ', CAD: '$', AUD: '$' };
 
   const formatBusinessInfo = (storedBiz: Partial<BusinessInfo>): BusinessInfo => {
-    const effectiveCode = storedBiz.currency || DEFAULT_BUSINESS_INFO.currency || currencyCode || 'USD';
-    const effectiveSym = storedBiz.currencySymbol || symbols[effectiveCode] || DEFAULT_BUSINESS_INFO.currencySymbol || currencySymbol || '$';
+    const hasSec = hasSecondaryCurrency(storedBiz);
+    const primaryCode = (storedBiz.currency || DEFAULT_BUSINESS_INFO.currency || 'USD').trim().toUpperCase();
+    const primarySymbol = (storedBiz.currencySymbol || DEFAULT_BUSINESS_INFO.currencySymbol || '$').trim();
+    const secCode = (storedBiz.secondaryCurrency || '').trim().toUpperCase();
+    const secSymbol = (storedBiz.secondaryCurrencySymbol || '').trim();
+
+    let effectiveCode = primaryCode;
+    let effectiveSym = primarySymbol;
+    if (hasSec && currencyCode.trim().toUpperCase() === secCode) {
+      effectiveCode = secCode;
+      effectiveSym = secSymbol;
+    }
 
     return {
       ...DEFAULT_BUSINESS_INFO,
       ...storedBiz,
+      secondaryCurrency: storedBiz.secondaryCurrency,
+      secondaryCurrencySymbol: storedBiz.secondaryCurrencySymbol,
       name: storedBiz.name || DEFAULT_BUSINESS_INFO.name || clientConfig.businessName || 'Huzada Storefront',
       tagline: storedBiz.tagline || DEFAULT_BUSINESS_INFO.tagline || clientConfig.tagline || 'Curated Products & Premium Selection',
       whatsapp: storedBiz.whatsapp || DEFAULT_BUSINESS_INFO.whatsapp || clientConfig.whatsappNumber,
@@ -431,7 +454,7 @@ function PublicStorefrontPortal() {
                 </h3>
                 <p className="text-xs text-zinc-400 font-mono mt-0.5 min-w-0 break-words">
                   {lightboxItem.category ? `${lightboxItem.category} · ` : ''}
-                  {businessInfo?.currencySymbol || effectiveCurrencySymbol}{lightboxItem.price}
+                  {resolveItemPrice(lightboxItem, currencyCode, businessInfo).formattedPrice}
                 </p>
               </div>
             </div>

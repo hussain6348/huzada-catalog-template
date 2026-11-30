@@ -31,6 +31,8 @@ export const onRequestPost = async (context: any) => {
   const notes = String(body.notes || "").trim().substring(0, 500);
   const total = Math.max(0, Math.min(Number(body.total) || 0, 9999999));
   const status = "pending";
+  const currency = String(body.currency || "USD").trim().toUpperCase();
+  const currencySymbol = String(body.currencySymbol || body.currency_symbol || "$").trim();
 
   let items: any[] = [];
   if (Array.isArray(body.items)) {
@@ -49,8 +51,8 @@ export const onRequestPost = async (context: any) => {
     try {
       const db = createClient({ url: tursoUrl.trim(), authToken: tursoToken.trim() });
 
-      const insertSql = `INSERT INTO orders (id, customer_name, customer_phone, customer_address, notes, items, total, status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      const insertSql = `INSERT INTO orders (id, customer_name, customer_phone, customer_address, notes, items, total, status, created_at, currency, currency_symbol)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
               customer_name = excluded.customer_name,
               customer_phone = excluded.customer_phone,
@@ -58,7 +60,9 @@ export const onRequestPost = async (context: any) => {
               notes = excluded.notes,
               items = excluded.items,
               total = excluded.total,
-              status = excluded.status`;
+              status = excluded.status,
+              currency = excluded.currency,
+              currency_symbol = excluded.currency_symbol`;
       const insertArgs = [
         orderId,
         customerName,
@@ -69,6 +73,8 @@ export const onRequestPost = async (context: any) => {
         total,
         status,
         new Date().toISOString(),
+        currency,
+        currencySymbol,
       ];
 
       try {
@@ -86,9 +92,23 @@ export const onRequestPost = async (context: any) => {
               items TEXT,
               total REAL,
               status TEXT DEFAULT 'pending',
-              created_at TEXT
+              created_at TEXT,
+              currency TEXT,
+              currency_symbol TEXT
             )
           `);
+          const addCol = async (sql: string) => {
+            try {
+              await db.execute(sql);
+            } catch (e: any) {
+              const m = String(e?.message || "").toLowerCase();
+              if (!m.includes("duplicate column") && !m.includes("already exists")) {
+                throw e;
+              }
+            }
+          };
+          await addCol("ALTER TABLE orders ADD COLUMN currency TEXT;");
+          await addCol("ALTER TABLE orders ADD COLUMN currency_symbol TEXT;");
           await db.execute({ sql: insertSql, args: insertArgs });
         } else {
           throw insertErr;
@@ -102,7 +122,7 @@ export const onRequestPost = async (context: any) => {
       const itemLabel = firstItemName
         ? (items.length > 1 ? `${firstItemName} +${items.length - 1} more` : firstItemName)
         : (totalItemCount > 0 ? `${totalItemCount} item${totalItemCount === 1 ? '' : 's'}` : "Storefront Order");
-      const priceLabel = total > 0 ? ` (Total: Rs. ${total})` : "";
+      const priceLabel = total > 0 ? ` (Total: ${currencySymbol} ${total.toLocaleString()})` : "";
 
       const pushPromise = sendOrderPushAlerts(db, {
         title: "New Order Received",

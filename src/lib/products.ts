@@ -116,12 +116,20 @@ export function normalizeProduct(p: any): Product {
   const finalImages = cleanImages.length > 0 ? cleanImages : [primaryImage];
   const resolvedPrimary = finalImages[0] || primaryImage;
 
+  const parsedSecondary = p.price_secondary !== undefined && p.price_secondary !== null && p.price_secondary !== ''
+    ? Number(p.price_secondary)
+    : null;
+  const priceSecondary = (parsedSecondary != null && Number.isFinite(parsedSecondary) && parsedSecondary >= 0)
+    ? parsedSecondary
+    : null;
+
   return {
     id: String(p.id || `prod_${Date.now()}`),
     name: String(p.name || ''),
     category: String(p.category || 'General'),
     description: String(p.description || ''),
     price: Number(p.price || 0),
+    price_secondary: priceSecondary,
     images: finalImages,
     image: resolvedPrimary,
     image_path: resolvedPrimary,

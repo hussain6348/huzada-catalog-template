@@ -15,16 +15,19 @@ import {
   Check,
   Clock,
 } from 'lucide-react';
-import type { CartItem } from '../lib/types';
+import type { CartItem, BusinessInfo } from '../lib/types';
 import { clientConfig } from '../config/client';
 import { getProductPrimaryImage, handleImageError } from '../lib/products';
+import { resolveItemPrice } from '../lib/businessInfo';
 
 export interface CheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
   items: CartItem[];
   total: number;
+  currencyCode?: string;
   currencySymbol?: string;
+  businessInfo?: Partial<BusinessInfo>;
   onComplete?: () => void;
 }
 
@@ -37,7 +40,9 @@ export function CheckoutModal({
   onClose,
   items,
   total,
+  currencyCode,
   currencySymbol,
+  businessInfo,
   onComplete,
 }: CheckoutModalProps) {
   const [name, setName] = useState('');
@@ -139,6 +144,8 @@ export function CheckoutModal({
         customerAddress: trimmedAddress,
         items,
         total,
+        currency: currencyCode || 'USD',
+        currency_symbol: effectiveCurrency,
         notes: trimmedNotes || undefined,
         status: 'pending',
       };
@@ -302,6 +309,7 @@ export function CheckoutModal({
                 ) : (
                   items.map((item) => {
                     const imgSrc = getProductPrimaryImage(item);
+                    const itemPrice = resolveItemPrice(item, currencyCode, businessInfo);
                     return (
                       <div
                         key={item.id}
@@ -321,14 +329,14 @@ export function CheckoutModal({
                               {item.name}
                             </p>
                             <p className="text-[11px] text-[var(--theme-text-muted)] font-mono">
-                              {effectiveCurrency} {item.price.toLocaleString()} ×{' '}
+                              {itemPrice.formattedPrice} ×{' '}
                               {item.quantity}
                             </p>
                           </div>
                         </div>
                         <span className="font-semibold text-xs text-[var(--theme-text)] tabular-nums shrink-0 font-mono">
-                          {effectiveCurrency}{' '}
-                          {(item.price * item.quantity).toLocaleString()}
+                          {itemPrice.currencySymbol}{' '}
+                          {(itemPrice.price * item.quantity).toLocaleString()}
                         </span>
                       </div>
                     );
