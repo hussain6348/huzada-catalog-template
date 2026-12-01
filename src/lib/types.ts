@@ -7,6 +7,8 @@ export interface Product {
   name: string;
   description: string;
   price: number;
+  currency?: string;
+  currencySymbol?: string;
   compareAtPrice?: number;
   category: string;
   image?: string;
@@ -22,6 +24,8 @@ export interface CartItem {
   id: string;
   name: string;
   price: number;
+  currency?: string;
+  currencySymbol?: string;
   quantity: number;
   category?: string;
   description?: string;

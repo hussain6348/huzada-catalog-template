@@ -1087,7 +1087,7 @@ export default function AITheme({
                         <span>{item?.name || 'Featured Product'}</span>
                         {item?.price !== undefined && (
                           <span className="ml-2 font-mono font-bold text-[var(--theme-primary)]">
-                            · {formatPrice(item.price, biz.currencySymbol)}
+                            · {formatPrice(item.price, item.currencySymbol || biz.currencySymbol)}
                           </span>
                         )}
                         <span className="mx-4 text-[var(--theme-primary)] opacity-40">✦</span>
@@ -1100,7 +1100,7 @@ export default function AITheme({
                         <span>{item?.name || 'Featured Product'}</span>
                         {item?.price !== undefined && (
                           <span className="ml-2 font-mono font-bold text-[var(--theme-primary)]">
-                            · {formatPrice(item.price, biz.currencySymbol)}
+                            · {formatPrice(item.price, item.currencySymbol || biz.currencySymbol)}
                           </span>
                         )}
                         <span className="mx-4 text-[var(--theme-primary)] opacity-40">✦</span>

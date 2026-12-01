@@ -78,7 +78,7 @@ export function ProductModal({
   const images = rawImages.length > 0 ? rawImages : [primaryImg];
 
   const currentImg = images[selectedImgIdx] || primaryImg;
-  const effectiveCurrency = currencySymbol || clientConfig.currencySymbol || 'Rs.';
+  const effectiveCurrency = product.currencySymbol || currencySymbol || clientConfig.currencySymbol || '$';
   const totalPrice = (product.price || 0) * quantity;
 
   const handlePrevImg = (e: React.MouseEvent) => {

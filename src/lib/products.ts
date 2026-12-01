@@ -121,7 +121,11 @@ export function normalizeProduct(p: any): Product {
     name: String(p.name || ''),
     category: String(p.category || 'General'),
     description: String(p.description || ''),
-    price: Number(p.price || 0),
+    price: Math.max(0, Number(p.price || 0)),
+    currency: typeof p.currency === 'string' && p.currency.trim() ? p.currency.trim().toUpperCase() : undefined,
+    currencySymbol: typeof p.currencySymbol === 'string' && p.currencySymbol.trim()
+      ? p.currencySymbol.trim()
+      : (typeof p.currency_symbol === 'string' && p.currency_symbol.trim() ? p.currency_symbol.trim() : undefined),
     images: finalImages,
     image: resolvedPrimary,
     image_path: resolvedPrimary,

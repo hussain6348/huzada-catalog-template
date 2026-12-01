@@ -393,6 +393,8 @@ export function Admin({ onLogout }: AdminProps = {}) {
     category: string;
     customCategory: string;
     price: number;
+    currency?: string;
+    currencySymbol?: string;
     description: string;
     images: string[];
     stock: number;
@@ -402,6 +404,8 @@ export function Admin({ onLogout }: AdminProps = {}) {
     category: 'Workspace',
     customCategory: '',
     price: 1200,
+    currency: 'USD',
+    currencySymbol: '$',
     description: '',
     images: [],
     stock: 15,
@@ -823,6 +827,8 @@ export function Admin({ onLogout }: AdminProps = {}) {
       category: 'Workspace',
       customCategory: '',
       price: 1200,
+      currency: (businessInfo?.currency || 'USD').trim().toUpperCase(),
+      currencySymbol: businessInfo?.currencySymbol || clientConfig.currencySymbol || '$',
       description: '',
       images: [],
       stock: 15,
@@ -848,6 +854,8 @@ export function Admin({ onLogout }: AdminProps = {}) {
       category: isStandard ? prod.category : 'Custom',
       customCategory: isStandard ? '' : prod.category,
       price: prod.price,
+      currency: (prod.currency || businessInfo?.currency || 'USD').trim().toUpperCase(),
+      currencySymbol: prod.currencySymbol || businessInfo?.currencySymbol || clientConfig.currencySymbol || '$',
       description: prod.description || '',
       images: existingImages,
       stock: prod.stock ?? 10,
@@ -866,8 +874,9 @@ export function Admin({ onLogout }: AdminProps = {}) {
       setProductError('Product name is required.');
       return;
     }
-    if (productForm.price <= 0) {
-      setProductError('Price must be greater than 0.');
+    const parsedPrice = Number(productForm.price);
+    if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+      setProductError('Price must be 0 or greater.');
       return;
     }
     if (productForm.images.length === 0) {
@@ -884,12 +893,16 @@ export function Admin({ onLogout }: AdminProps = {}) {
         : productForm.category;
 
     const finalImages = productForm.images.slice(0, 5);
+    const cleanCurrency = (productForm.currency || businessInfo?.currency || 'USD').trim().toUpperCase();
+    const cleanCurrencySymbol = (productForm.currencySymbol || businessInfo?.currencySymbol || clientConfig.currencySymbol || '$').trim();
 
     const productPayload: Product = {
       id: editingProduct ? editingProduct.id : `prod-${Date.now().toString().slice(-6)}`,
       name: productForm.name.trim(),
       category: finalCategory,
-      price: Number(productForm.price),
+      price: parsedPrice,
+      currency: cleanCurrency,
+      currencySymbol: cleanCurrencySymbol,
       description: productForm.description.trim(),
       images: finalImages,
       image: finalImages[0] || '',
@@ -1962,7 +1975,7 @@ export function Admin({ onLogout }: AdminProps = {}) {
                             </span>
                             <span>·</span>
                             <span className="font-mono font-bold text-zinc-900">
-                              {effectiveCurrencySymbol} {item.price.toLocaleString()}
+                              {item.currencySymbol || effectiveCurrencySymbol} {item.price.toLocaleString()}
                             </span>
                           </div>
                         </div>
@@ -2703,37 +2716,64 @@ export function Admin({ onLogout }: AdminProps = {}) {
                 </div>
               )}
 
-              {/* Price & Stock */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Price & Currency */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-zinc-700 block mb-1">
-                    Price ({effectiveCurrencySymbol}) <span className="text-red-500">*</span>
+                    Price ({productForm.currencySymbol || effectiveCurrencySymbol}) <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="number"
-                    min="1"
+                    min="0"
                     step="any"
                     required
-                    value={productForm.price || ''}
-                    onChange={e => setProductForm(prev => ({ ...prev, price: parseFloat(e.target.value) || 0 }))}
+                    value={productForm.price}
+                    onChange={e => setProductForm(prev => ({ ...prev, price: e.target.value === '' ? 0 : Math.max(0, parseFloat(e.target.value) || 0) }))}
                     className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 transition-colors font-mono"
                   />
                 </div>
 
                 <div>
                   <label className="text-xs font-semibold text-zinc-700 block mb-1">
-                    Available Stock <span className="text-red-500">*</span>
+                    Currency Code
                   </label>
                   <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    required
-                    value={productForm.stock}
-                    onChange={e => setProductForm(prev => ({ ...prev, stock: parseInt(e.target.value, 10) || 0 }))}
+                    type="text"
+                    value={productForm.currency || ''}
+                    onChange={e => setProductForm(prev => ({ ...prev, currency: e.target.value.toUpperCase() }))}
+                    placeholder={businessInfo?.currency || 'USD'}
+                    className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 transition-colors font-mono uppercase"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-zinc-700 block mb-1">
+                    Currency Symbol
+                  </label>
+                  <input
+                    type="text"
+                    value={productForm.currencySymbol || ''}
+                    onChange={e => setProductForm(prev => ({ ...prev, currencySymbol: e.target.value }))}
+                    placeholder={effectiveCurrencySymbol}
                     className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 transition-colors font-mono"
                   />
                 </div>
+              </div>
+
+              {/* Available Stock */}
+              <div>
+                <label className="text-xs font-semibold text-zinc-700 block mb-1">
+                  Available Stock <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value={productForm.stock}
+                  onChange={e => setProductForm(prev => ({ ...prev, stock: parseInt(e.target.value, 10) || 0 }))}
+                  className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 transition-colors font-mono"
+                />
               </div>
 
               {/* Multi-Media Asset Gallery Upload */}

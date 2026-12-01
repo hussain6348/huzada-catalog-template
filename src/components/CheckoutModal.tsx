@@ -50,7 +50,7 @@ export function CheckoutModal({
   const [copiedId, setCopiedId] = useState(false);
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
 
-  const effectiveCurrency = currencySymbol || clientConfig.currencySymbol || 'Rs.';
+  const effectiveCurrency = items[0]?.currencySymbol || currencySymbol || clientConfig.currencySymbol || '$';
 
   // Lock background body scroll while modal is active
   useEffect(() => {
@@ -139,6 +139,8 @@ export function CheckoutModal({
         customerAddress: trimmedAddress,
         items,
         total,
+        currency: items[0]?.currency || 'USD',
+        currency_symbol: effectiveCurrency,
         notes: trimmedNotes || undefined,
         status: 'pending',
       };
@@ -321,13 +323,13 @@ export function CheckoutModal({
                               {item.name}
                             </p>
                             <p className="text-[11px] text-[var(--theme-text-muted)] font-mono">
-                              {effectiveCurrency} {item.price.toLocaleString()} ×{' '}
+                              {item.currencySymbol || effectiveCurrency} {item.price.toLocaleString()} ×{' '}
                               {item.quantity}
                             </p>
                           </div>
                         </div>
                         <span className="font-semibold text-xs text-[var(--theme-text)] tabular-nums shrink-0 font-mono">
-                          {effectiveCurrency}{' '}
+                          {item.currencySymbol || effectiveCurrency}{' '}
                           {(item.price * item.quantity).toLocaleString()}
                         </span>
                       </div>

@@ -115,7 +115,7 @@ export function ProductCard({
   const currentImg = images[activeImgIdx] || primaryImg;
   const optimizedCardImg = optimizeUnsplashUrl(currentImg, 600, 75);
   const cardSrcSet = buildUnsplashSrcSet(currentImg, [400, 600], 75);
-  const effectiveCurrency = currencySymbol || clientConfig.currencySymbol || 'Rs.';
+  const effectiveCurrency = product.currencySymbol || currencySymbol || clientConfig.currencySymbol || '$';
 
   return (
     <div

@@ -370,6 +370,8 @@ export function CatalogEngine({
           id: product.id,
           name: product.name,
           price: product.price,
+          currency: product.currency,
+          currencySymbol: product.currencySymbol,
           quantity: Math.max(1, quantity),
           image: getProductPrimaryImage(product),
           images: product.images,
@@ -993,7 +995,7 @@ export function CatalogEngine({
                               {item.name}
                             </h5>
                             <p className="text-[11px] text-[var(--theme-text-muted)] font-mono tabular-nums">
-                              {effectiveCurrency} {item.price.toLocaleString()} ×{' '}
+                              {item.currencySymbol || effectiveCurrency} {item.price.toLocaleString()} ×{' '}
                               {item.quantity}
                             </p>
                           </div>
@@ -1044,7 +1046,7 @@ export function CatalogEngine({
                   <div className="flex items-center justify-between pt-1 border-t border-[var(--theme-border)]">
                     <span className="text-sm font-semibold text-[var(--theme-text)]">Total Payable</span>
                     <span className="text-base font-bold text-[var(--theme-text)] font-mono tabular-nums">
-                      {effectiveCurrency} {cartTotal.toLocaleString()}
+                      {cart[0]?.currencySymbol || effectiveCurrency} {cartTotal.toLocaleString()}
                     </span>
                   </div>
 

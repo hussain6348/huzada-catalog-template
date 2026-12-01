@@ -20,6 +20,7 @@ export function Catalog() {
     name: string;
     category?: string;
     price: number;
+    currencySymbol?: string;
     images: string[];
     index: number;
   } | null>(null);
@@ -49,6 +50,7 @@ export function Catalog() {
           name: product.name,
           category: product.category,
           price: product.price,
+          currencySymbol: product.currencySymbol,
           images: imgs.length > 0 ? imgs : [],
           index: index || 0,
         });
@@ -189,6 +191,7 @@ export function Catalog() {
               name: prod.name,
               category: prod.category,
               price: prod.price,
+              currencySymbol: prod.currencySymbol,
               images: imgs.length > 0 ? imgs : [],
               index: idx || 0,
             });
@@ -211,7 +214,7 @@ export function Catalog() {
                 {lightboxProduct.name}
               </h3>
               <p className="text-xs text-zinc-400 font-mono mt-0.5">
-                {lightboxProduct.category} · {effectiveCurrency} {lightboxProduct.price.toLocaleString()}
+                {lightboxProduct.category} · {lightboxProduct.currencySymbol || effectiveCurrency} {lightboxProduct.price.toLocaleString()}
               </p>
             </div>
             <button

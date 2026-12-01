@@ -29,6 +29,10 @@ export async function onRequestPut(context: any) {
 
     const name = String(body.name || '').trim();
     const price = Math.max(0, Number(parseFloat(body.price)) || 0);
+    const currency = typeof body.currency === 'string' && body.currency.trim() ? body.currency.trim().toUpperCase().substring(0, 16) : null;
+    const currencySymbol = typeof body.currencySymbol === 'string' && body.currencySymbol.trim()
+      ? body.currencySymbol.trim().substring(0, 16)
+      : (typeof body.currency_symbol === 'string' && body.currency_symbol.trim() ? body.currency_symbol.trim().substring(0, 16) : null);
     const description = String(body.description || '').trim();
     const category = String(body.category || 'General').trim();
     const stock = Math.max(0, Number(parseInt(body.stock, 10)) || 0);
@@ -55,10 +59,12 @@ export async function onRequestPut(context: any) {
       console.warn('Non-fatal product media lookup notice:', lookupError);
     }
 
-    await client.execute({
+    const updateProduct = () => client.execute({
       sql: `UPDATE products SET 
               name = ?, 
               price = ?, 
+              currency = ?,
+              currency_symbol = ?,
               description = ?, 
               image = ?, 
               image_path = ?, 
@@ -70,6 +76,8 @@ export async function onRequestPut(context: any) {
       args: [
         name,
         price,
+        currency,
+        currencySymbol,
         description,
         imagePath,
         imagePath,
@@ -80,6 +88,29 @@ export async function onRequestPut(context: any) {
         id,
       ],
     });
+
+    try {
+      await updateProduct();
+    } catch (err: any) {
+      const msg = String(err?.message || err || '').toLowerCase();
+      if (msg.includes('no such column') || msg.includes('has no column')) {
+        const addCol = async (sql: string) => {
+          try {
+            await client.execute(sql);
+          } catch (colErr: any) {
+            const colMsg = String(colErr?.message || colErr || '').toLowerCase();
+            if (!colMsg.includes('duplicate column') && !colMsg.includes('already exists')) {
+              throw colErr;
+            }
+          }
+        };
+        await addCol('ALTER TABLE products ADD COLUMN currency TEXT DEFAULT NULL;');
+        await addCol('ALTER TABLE products ADD COLUMN currency_symbol TEXT DEFAULT NULL;');
+        await updateProduct();
+      } else {
+        throw err;
+      }
+    }
 
     const removedUrls = oldUrls.filter((u) => !nextUrls.has(u));
     if (removedUrls.length > 0) {

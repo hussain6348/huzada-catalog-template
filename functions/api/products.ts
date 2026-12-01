@@ -10,6 +10,8 @@ async function initProductsTable(db: any) {
       description TEXT DEFAULT '',
       category TEXT DEFAULT 'General',
       price REAL DEFAULT 0,
+      currency TEXT DEFAULT NULL,
+      currency_symbol TEXT DEFAULT NULL,
       stock INTEGER DEFAULT 10,
       image TEXT DEFAULT '',
       image_path TEXT DEFAULT '',
@@ -22,6 +24,8 @@ async function initProductsTable(db: any) {
   const migrations = [
     "ALTER TABLE products ADD COLUMN category TEXT DEFAULT 'General'",
     "ALTER TABLE products ADD COLUMN price REAL DEFAULT 0",
+    "ALTER TABLE products ADD COLUMN currency TEXT DEFAULT NULL",
+    "ALTER TABLE products ADD COLUMN currency_symbol TEXT DEFAULT NULL",
     "ALTER TABLE products ADD COLUMN stock INTEGER DEFAULT 10",
     "ALTER TABLE products ADD COLUMN image TEXT DEFAULT ''",
     "ALTER TABLE products ADD COLUMN image_path TEXT DEFAULT ''",
@@ -34,7 +38,12 @@ async function initProductsTable(db: any) {
   for (const sql of migrations) {
     try {
       await db.execute(sql);
-    } catch {}
+    } catch (err: any) {
+      const msg = String(err?.message || err || "").toLowerCase();
+      if (!msg.includes("duplicate column") && !msg.includes("already exists")) {
+        throw err;
+      }
+    }
   }
 }
 
@@ -85,7 +94,7 @@ export const onRequestGet = async (context: any) => {
         const hasMore = page < totalPages;
 
         const result = await db.execute({
-          sql: `SELECT id, name, description, category, price, stock, image, image_path, images, badge, created_at 
+          sql: `SELECT id, name, description, category, price, currency, currency_symbol, stock, image, image_path, images, badge, created_at 
                 FROM products ${whereSql} 
                 ORDER BY rowid DESC 
                 LIMIT ? OFFSET ?`,
@@ -133,6 +142,8 @@ export const onRequestGet = async (context: any) => {
           name: String(row.name || "Product"),
           description: String(row.description || ""),
           price: Number(parseFloat(row.price as any) || 0),
+          currency: row.currency ? String(row.currency).trim().toUpperCase() : undefined,
+          currencySymbol: row.currency_symbol ? String(row.currency_symbol) : undefined,
           category: String(row.category || "General"),
           images: parsedImages.length > 0 ? parsedImages : (primaryImage ? [primaryImage] : []),
           image: primaryImage,
@@ -186,6 +197,10 @@ export const onRequestPost = async (context: any) => {
   const description = String(body.description || "").trim().substring(0, 1000);
   const category = String(body.category || "General").trim().substring(0, 60);
   const price = Math.max(0, Math.min(Number(parseFloat(body.price)) || 0, 9999999));
+  const currency = typeof body.currency === "string" && body.currency.trim() ? body.currency.trim().toUpperCase().substring(0, 16) : null;
+  const currencySymbol = typeof body.currencySymbol === "string" && body.currencySymbol.trim()
+    ? body.currencySymbol.trim().substring(0, 16)
+    : (typeof body.currency_symbol === "string" && body.currency_symbol.trim() ? body.currency_symbol.trim().substring(0, 16) : null);
   const stock = Math.max(0, Math.min(Number(parseInt(body.stock, 10)) || 0, 999999));
   const badge = body.badge ? String(body.badge).trim().substring(0, 40) : null;
   const imagesArray = Array.isArray(body.images)
@@ -217,10 +232,10 @@ export const onRequestPost = async (context: any) => {
         // Table or columns may not exist yet before initProductsTable runs
       }
 
-      const cols = ["id", "name", "description", "category", "price", "stock", "image", "image_path", "images", "badge", "created_at"];
+      const cols = ["id", "name", "description", "category", "price", "currency", "currency_symbol", "stock", "image", "image_path", "images", "badge", "created_at"];
       const placeholders = cols.map(() => "?").join(", ");
       const setClause = cols.filter(c => c !== "id" && c !== "created_at").map(c => `${c} = excluded.${c}`).join(", ");
-      const args = [id, name, description, category, price, stock, imagePath, imagePath, JSON.stringify(imagesArray), badge, new Date().toISOString()];
+      const args = [id, name, description, category, price, currency, currencySymbol, stock, imagePath, imagePath, JSON.stringify(imagesArray), badge, new Date().toISOString()];
       
       const insertProduct = () => db.execute({
         sql: `INSERT INTO products (${cols.join(", ")}) VALUES (${placeholders}) ON CONFLICT(id) DO UPDATE SET ${setClause}`,
@@ -252,6 +267,8 @@ export const onRequestPost = async (context: any) => {
           description,
           category,
           price,
+          currency: currency || undefined,
+          currencySymbol: currencySymbol || undefined,
           stock,
           images: imagesArray,
           image_path: imagePath,

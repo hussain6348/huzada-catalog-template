@@ -431,7 +431,7 @@ function PublicStorefrontPortal() {
                 </h3>
                 <p className="text-xs text-zinc-400 font-mono mt-0.5 min-w-0 break-words">
                   {lightboxItem.category ? `${lightboxItem.category} · ` : ''}
-                  {businessInfo?.currencySymbol || effectiveCurrencySymbol}{lightboxItem.price}
+                  {lightboxItem.currencySymbol || businessInfo?.currencySymbol || effectiveCurrencySymbol}{lightboxItem.price}
                 </p>
               </div>
             </div>
