@@ -958,13 +958,65 @@ export function Admin({ onLogout }: AdminProps = {}) {
     }
   };
 
+const TARGET_PORTRAIT_RATIO = 3 / 4; // 0.75
+const PORTRAIT_RATIO_TOLERANCE = 0.05;
+
+async function validatePortrait34File(
+  file: File
+): Promise<{ valid: boolean; detectedRatioText?: string }> {
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      URL.revokeObjectURL(objectUrl);
+      if (!w || !h) {
+        resolve({ valid: false });
+        return;
+      }
+      const ratio = w / h;
+      resolve({
+        valid: Math.abs(ratio - TARGET_PORTRAIT_RATIO) <= PORTRAIT_RATIO_TOLERANCE,
+        detectedRatioText: `${w}×${h} (ratio ${ratio.toFixed(2)})`,
+      });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve({ valid: false });
+    };
+    img.src = objectUrl;
+  });
+}
+
   const handleProductFilesUpload = async (filesList: FileList | File[]) => {
     const rawFiles = Array.from(filesList);
-    const validFiles = rawFiles.filter(f => f.type.startsWith('image/'));
+    const imageFiles = rawFiles.filter(f => f.type.startsWith('image/'));
 
-    if (validFiles.length === 0) {
+    if (imageFiles.length === 0) {
       setProductUploadError('Please select valid image files (PNG, JPG, WEBP).');
       return;
+    }
+
+    const ratioChecks = await Promise.all(
+      imageFiles.map(async (file) => ({ file, ...(await validatePortrait34File(file)) }))
+    );
+    const rejectedFiles = ratioChecks.filter((c) => !c.valid);
+    const validFiles = ratioChecks.filter((c) => c.valid).map((c) => c.file);
+
+    if (rejectedFiles.length > 0) {
+      const first = rejectedFiles[0];
+      const detectedInfo = first.detectedRatioText
+        ? `Detected ${first.detectedRatioText} on "${first.file.name}".`
+        : `Could not read dimensions of "${first.file.name}".`;
+      setProductUploadError(
+        `Only 3:4 portrait images (ratio ~0.75, e.g. 750×1000 or 900×1200) are accepted. ${detectedInfo}`
+      );
+      if (validFiles.length === 0) {
+        return;
+      }
+    } else {
+      setProductUploadError(null);
     }
 
     const currentCount = productForm.images.length + uploadingProductImages.length;
@@ -976,7 +1028,6 @@ export function Admin({ onLogout }: AdminProps = {}) {
     }
 
     const filesToUpload = validFiles.slice(0, availableSlots);
-    setProductUploadError(null);
 
     const newAssets = filesToUpload.map(file => ({
       id: `asset-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
@@ -2816,9 +2867,13 @@ export function Admin({ onLogout }: AdminProps = {}) {
                           if (e.target.files && e.target.files.length > 0) {
                             handleProductFilesUpload(e.target.files);
                           }
+                          e.target.value = '';
                         }}
                       />
                     </label>
+                  </p>
+                  <p className="text-[11px] font-medium text-zinc-600 mt-1">
+                    Required: <span className="font-semibold text-zinc-900">3:4 portrait</span> images only (e.g. 750×1000 or 900×1200).
                   </p>
                   <p className="text-[10px] text-zinc-400 mt-1">
                     Upload up to 5 photos (PNG, JPG, WEBP). Photos auto-optimized.
