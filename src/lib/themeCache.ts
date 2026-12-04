@@ -254,6 +254,16 @@ export function applyThemeToDocument(rawInput: any): ValidatedThemeSnapshot {
     rootStyle.setProperty('--theme-radius', snapshot.radius);
     rootStyle.setProperty('--font-display', snapshot.displayFont);
     rootStyle.setProperty('--font-body', snapshot.fontFamily);
+    const bgLuminance = getHexLuminance(snapshot.bgColor);
+    const isLightHeroTheme = bgLuminance !== null && bgLuminance > 0.5;
+    rootStyle.setProperty(
+      '--hero-headline-stroke',
+      isLightHeroTheme ? 'rgba(15, 23, 42, 0.42)' : 'rgba(255, 255, 255, 0.35)'
+    );
+    rootStyle.setProperty(
+      '--hero-headline-shadow',
+      isLightHeroTheme ? '0 2px 10px rgba(15, 23, 42, 0.38)' : '0 2px 10px rgba(0, 0, 0, 0.78)'
+    );
     syncDynamicGoogleFontLink(snapshot.googleFontsUrl);
   }
   return snapshot;

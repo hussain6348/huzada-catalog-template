@@ -230,7 +230,14 @@ html.waas-theme-hydrating *::after {
 
 /* ── Hero Headline Optical Depth & Shading ──────────────────────────────────── */
 .hero-headline-depth {
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.72));
+  filter: drop-shadow(var(--hero-headline-shadow, 0 2px 10px rgba(0, 0, 0, 0.78)));
+}
+
+.hero-headline-depth .hero-headline-shading {
+  -webkit-text-stroke: 0.85px var(--hero-headline-stroke, rgba(255, 255, 255, 0.35));
+  paint-order: stroke fill;
+  padding-block: 0.04em;
+  padding-inline: 0.02em;
 }
 
 .metric-headline-depth {
