@@ -245,7 +245,7 @@ export function ProductModal({
               <h3 className="text-xl sm:text-2xl font-bold text-[var(--theme-text)] font-editorial tracking-tight">
                 {product.name}
               </h3>
-              <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] leading-relaxed pt-1">
+              <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] leading-relaxed pt-1 whitespace-pre-line">
                 {product.description || 'Quality product tailored to your standards with prompt fulfillment.'}
               </p>
             </div>

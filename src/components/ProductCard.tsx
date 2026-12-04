@@ -236,7 +236,7 @@ export function ProductCard({
           </p>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-[var(--theme-border)] flex items-center justify-between gap-2">
+        <div className="mt-auto pt-3 border-t border-[var(--theme-border)] flex items-center justify-between gap-2">
           <div className="min-w-0">
             <span className="text-[10px] text-[var(--theme-text-subtle)] block uppercase font-mono tracking-wider">Price</span>
             <span className="text-sm sm:text-base font-bold text-[var(--theme-text)] tabular-nums font-mono truncate block">
