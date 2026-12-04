@@ -265,11 +265,17 @@ export function ProductModal({
             </h1>
 
             <div className="pb-5 border-b border-[var(--theme-border)]">
-              <span className="text-[11px] text-[var(--theme-text-subtle)] block uppercase font-mono tracking-wider mb-1">
+              <span className="text-[11px] text-[var(--theme-text-subtle)] block uppercase font-mono tracking-wider mb-1.5">
                 Unit Price
               </span>
-              <div className="flex items-baseline gap-2.5">
-                <span className="text-2xl sm:text-3xl font-bold text-[var(--theme-text)] tabular-nums font-mono">
+              <div
+                className="inline-flex flex-wrap items-baseline gap-2.5 px-4 py-2.5 rounded-xl border shadow-xs"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, var(--theme-primary) 10%, transparent)',
+                  borderColor: 'color-mix(in srgb, var(--theme-primary) 26%, transparent)',
+                }}
+              >
+                <span className="text-2xl sm:text-3xl font-extrabold text-[var(--theme-primary)] tabular-nums font-mono">
                   {effectiveCurrency} {product.price.toLocaleString()}
                 </span>
                 {quantity > 1 && (

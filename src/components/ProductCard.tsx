@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { Product, CartItem } from '../lib/types';
-import { Plus, Minus, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import { Plus, Minus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { clientConfig } from '../config/client';
 import { getProductPrimaryImage, resolveImageUrl, handleImageError } from '../lib/products';
 import { optimizeUnsplashUrl, buildUnsplashSrcSet } from '../lib/imageOptimize';
@@ -41,21 +41,6 @@ export function ProductCard({
   const nextImage = (e: React.MouseEvent) => {
     e.stopPropagation();
     setActiveImgIdx((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-  };
-
-  const handleThumbnailClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (onOpenLightbox) {
-      onOpenLightbox(product, activeImgIdx);
-    } else {
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(
-          new CustomEvent('huzada_open_lightbox', {
-            detail: { product, index: activeImgIdx },
-          })
-        );
-      }
-    }
   };
 
   // ─── Apple TV 3D Kinetic Tilt Physics ───────────────────────────────────────
@@ -133,12 +118,8 @@ export function ProductCard({
       onMouseLeave={handleMouseLeave}
       className="group bg-[var(--theme-surface)] rounded-[var(--theme-radius)] border border-[var(--theme-border)] overflow-hidden flex flex-col h-full hover:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)] transition-[transform,box-shadow,border-color] duration-200 ease-out shadow-xs hover:shadow-xl hover:shadow-[color-mix(in_srgb,var(--theme-primary)_12%,transparent)] cursor-pointer text-[var(--theme-text)] spotlight-card card-3d relative select-none"
     >
-      {/* Product Image with Hover Zoom & Carousel - Click to open Lightbox */}
-      <div
-        onClick={handleThumbnailClick}
-        className="relative aspect-[4/5] sm:aspect-[4/3] overflow-hidden bg-[var(--theme-surface-subtle)] cursor-pointer"
-        title="Click to view full-screen photo gallery"
-      >
+      {/* Product Image with Hover Zoom & Carousel */}
+      <div className="relative aspect-[4/5] sm:aspect-[4/3] overflow-hidden bg-[var(--theme-surface-subtle)] cursor-pointer">
         <img
           src={optimizedCardImg}
           srcSet={cardSrcSet}
@@ -169,13 +150,8 @@ export function ProductCard({
           </span>
         )}
 
-        {/* View gallery hover affordance */}
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-center justify-center pointer-events-none">
-          <span className="opacity-0 group-hover:opacity-100 transition-[transform,opacity] duration-300 transform translate-y-2 group-hover:translate-y-0 bg-[var(--theme-primary)] text-[var(--theme-on-primary)] text-[11px] font-medium px-3 py-1 rounded-full backdrop-blur-xs flex items-center gap-1.5 shadow-md">
-            <Maximize2 className="w-3 h-3" />
-            <span>View Gallery</span>
-          </span>
-        </div>
+        {/* Subtle hover overlay */}
+        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors duration-300 pointer-events-none" />
 
         {/* Multi-Image Controls & Indicators */}
         {images.length > 1 && (
