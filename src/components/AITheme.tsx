@@ -565,9 +565,9 @@ export default function AITheme({
         <div
           className="w-full overflow-hidden py-2 border-b select-none relative [contain:layout_paint]"
           style={{
-            backgroundColor: 'color-mix(in srgb, var(--theme-text) 6%, var(--theme-bg))',
-            color: 'var(--theme-spice, var(--theme-accent, var(--theme-text)))',
-            borderColor: 'color-mix(in srgb, var(--theme-text) 10%, transparent)'
+            backgroundColor: 'var(--theme-spice, var(--theme-accent, var(--theme-primary)))',
+            color: 'var(--theme-on-spice, #ffffff)',
+            borderColor: 'color-mix(in srgb, var(--theme-on-spice, #ffffff) 16%, transparent)'
           }}
         >
           <div className="animate-marquee whitespace-nowrap">

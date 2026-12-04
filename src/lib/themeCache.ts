@@ -248,6 +248,7 @@ export function applyThemeToDocument(rawInput: any): ValidatedThemeSnapshot {
     rootStyle.setProperty('--theme-accent-soft', `color-mix(in srgb, ${snapshot.accentColor} 14%, transparent)`);
     rootStyle.setProperty('--theme-spice', snapshot.spiceColor);
     rootStyle.setProperty('--theme-spice-soft', `color-mix(in srgb, ${snapshot.spiceColor} 14%, transparent)`);
+    rootStyle.setProperty('--theme-on-spice', computeOnPrimaryColor(snapshot.spiceColor));
     rootStyle.setProperty('--theme-bg', snapshot.bgColor);
     rootStyle.setProperty('--theme-text', snapshot.textColor);
     rootStyle.setProperty('--theme-on-primary', snapshot.onPrimaryColor);
