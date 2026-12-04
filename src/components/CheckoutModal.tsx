@@ -131,7 +131,11 @@ export function CheckoutModal({
     setError(null);
 
     try {
-      const generatedOrderId = `ORD-${Date.now().toString().slice(-6)}`;
+      const randomSuffix =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID().slice(0, 6).toUpperCase()
+          : Math.random().toString(36).substring(2, 8).toUpperCase();
+      const generatedOrderId = `ORD-${Date.now()}-${randomSuffix}`;
       const orderPayload = {
         orderId: generatedOrderId,
         customerName: trimmedName,
@@ -150,6 +154,11 @@ export function CheckoutModal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(orderPayload),
       });
+
+      if (res.status === 409) {
+        setError('This order reference already exists. Please submit again.');
+        return;
+      }
 
       let finalOrderId = generatedOrderId;
       if (res.ok) {

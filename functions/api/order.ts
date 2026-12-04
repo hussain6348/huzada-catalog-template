@@ -23,8 +23,12 @@ export const onRequestPost = async (context: any) => {
   }
 
   // Security & Validation: Strict input length and numeric clamping
-  const rawId = String(body.orderId || `ORD-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`);
-  const orderId = rawId.replace(/[^a-zA-Z0-9_-]/g, "").substring(0, 50);
+  const randomSuffix =
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID().slice(0, 6).toUpperCase()
+      : Math.random().toString(36).substring(2, 8).toUpperCase();
+  const rawId = String(body.orderId || `ORD-${Date.now()}-${randomSuffix}`);
+  const orderId = rawId.replace(/[^a-zA-Z0-9_-]/g, "").substring(0, 50) || `ORD-${Date.now()}-${randomSuffix}`;
   const customerName = String(body.customerName || "Customer").trim().substring(0, 100);
   const customerPhone = String(body.customerPhone || "").trim().substring(0, 50);
   const customerAddress = String(body.customerAddress || "").trim().substring(0, 300);
@@ -50,15 +54,7 @@ export const onRequestPost = async (context: any) => {
       const db = createClient({ url: tursoUrl.trim(), authToken: tursoToken.trim() });
 
       const insertSql = `INSERT INTO orders (id, customer_name, customer_phone, customer_address, notes, items, total, status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET
-              customer_name = excluded.customer_name,
-              customer_phone = excluded.customer_phone,
-              customer_address = excluded.customer_address,
-              notes = excluded.notes,
-              items = excluded.items,
-              total = excluded.total,
-              status = excluded.status`;
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
       const insertArgs = [
         orderId,
         customerName,
@@ -75,6 +71,9 @@ export const onRequestPost = async (context: any) => {
         await db.execute({ sql: insertSql, args: insertArgs });
       } catch (insertErr: any) {
         const errMsg = String(insertErr?.message || "").toLowerCase();
+        if (errMsg.includes("unique constraint") || errMsg.includes("primary key")) {
+          return json({ success: false, error: "Order ID already exists", code: "ORDER_CONFLICT" }, 409);
+        }
         if (errMsg.includes("no such table") || errMsg.includes("no such column") || errMsg.includes("has no column")) {
           await db.execute(`
             CREATE TABLE IF NOT EXISTS orders (
@@ -89,7 +88,15 @@ export const onRequestPost = async (context: any) => {
               created_at TEXT
             )
           `);
-          await db.execute({ sql: insertSql, args: insertArgs });
+          try {
+            await db.execute({ sql: insertSql, args: insertArgs });
+          } catch (retryErr: any) {
+            const retryMsg = String(retryErr?.message || "").toLowerCase();
+            if (retryMsg.includes("unique constraint") || retryMsg.includes("primary key")) {
+              return json({ success: false, error: "Order ID already exists", code: "ORDER_CONFLICT" }, 409);
+            }
+            throw retryErr;
+          }
         } else {
           throw insertErr;
         }
