@@ -566,7 +566,7 @@ export function CatalogEngine({
                       key={`skeleton-${i}`}
                       className="bg-[var(--theme-surface)] rounded-[var(--theme-radius)] border border-[var(--theme-border)] overflow-hidden flex flex-col h-full animate-pulse shadow-xs"
                     >
-                      <div className="aspect-[4/3] bg-[var(--theme-surface-subtle)]" />
+                      <div className="aspect-[4/5] sm:aspect-[4/3] bg-[var(--theme-surface-subtle)]" />
                       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
                         <div className="space-y-2">
                           <div className="h-4 bg-[var(--theme-surface-subtle)] rounded w-3/4" />
@@ -804,7 +804,7 @@ export function CatalogEngine({
                   key={`home-skeleton-${i}`}
                   className="bg-[var(--theme-surface)] rounded-[var(--theme-radius)] border border-[var(--theme-border)] overflow-hidden flex flex-col h-full animate-pulse shadow-xs"
                 >
-                  <div className="aspect-[4/3] bg-[var(--theme-surface-subtle)]" />
+                  <div className="aspect-[4/5] sm:aspect-[4/3] bg-[var(--theme-surface-subtle)]" />
                   <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                     <div className="space-y-2">
                       <div className="h-4 bg-[var(--theme-surface-subtle)] rounded w-3/4" />

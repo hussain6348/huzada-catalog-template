@@ -136,7 +136,7 @@ export function ProductCard({
       {/* Product Image with Hover Zoom & Carousel - Click to open Lightbox */}
       <div
         onClick={handleThumbnailClick}
-        className="relative aspect-[4/3] overflow-hidden bg-[var(--theme-surface-subtle)] cursor-pointer"
+        className="relative aspect-[4/5] sm:aspect-[4/3] overflow-hidden bg-[var(--theme-surface-subtle)] cursor-pointer"
         title="Click to view full-screen photo gallery"
       >
         <img
@@ -153,7 +153,7 @@ export function ProductCard({
 
         {product.badge && (
           <span
-            className="card-3d-leaf absolute top-3 left-3 backdrop-blur-md text-[11px] font-bold px-2.5 py-0.5 rounded-[var(--theme-radius-inner)] border shadow-xs z-10 shrink-0 max-w-fit truncate flex items-center gap-1.5"
+            className="card-3d-leaf absolute top-2 left-2 sm:top-3 sm:left-3 backdrop-blur-md text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 rounded-[var(--theme-radius-inner)] border shadow-xs z-10 max-w-[calc(100%-3.5rem)] sm:max-w-[calc(100%-4rem)] truncate flex items-center gap-1.5"
             style={{
               backgroundColor: 'color-mix(in srgb, var(--theme-spice) 14%, var(--theme-surface-translucent))',
               borderColor: 'color-mix(in srgb, var(--theme-spice) 35%, transparent)',
@@ -180,7 +180,7 @@ export function ProductCard({
         {/* Multi-Image Controls & Indicators */}
         {images.length > 1 && (
           <>
-            <span className="card-3d-leaf absolute top-3 right-3 bg-[var(--theme-surface-translucent)] backdrop-blur-md text-[var(--theme-text)] border border-[var(--theme-border)] text-[10px] font-mono px-1.5 py-0.5 rounded-[var(--theme-radius-inner)] z-10 shadow-xs">
+            <span className="card-3d-leaf absolute top-2 right-2 sm:top-3 sm:right-3 bg-[var(--theme-surface-translucent)] backdrop-blur-md text-[var(--theme-text)] border border-[var(--theme-border)] text-[10px] font-mono px-1.5 py-0.5 rounded-[var(--theme-radius-inner)] z-10 shadow-xs">
               {activeImgIdx + 1}/{images.length}
             </span>
 
@@ -223,8 +223,8 @@ export function ProductCard({
       </div>
 
       {/* Card Content with 3D Leaf Depth */}
-      <div className="card-3d-leaf p-3 sm:p-4 flex-1 flex flex-col justify-between bg-[var(--theme-surface)]">
-        <div>
+      <div className="card-3d-leaf p-3 sm:p-4 flex-1 flex flex-col justify-between bg-[var(--theme-surface)] min-w-0">
+        <div className="min-w-0">
           <span className="text-[10px] font-mono text-[var(--theme-primary)] font-semibold uppercase tracking-wider block mb-1 truncate">
             {product.category || 'General'}
           </span>
