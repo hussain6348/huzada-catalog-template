@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { Product } from '../lib/types';
 import {
+  ArrowLeft,
   X,
   Plus,
   Minus,
@@ -31,16 +32,20 @@ export function ProductModal({
   onAddToCart,
   onOpenLightbox,
 }: ProductModalProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [selectedImgIdx, setSelectedImgIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isAdded, setIsAdded] = useState(false);
 
-  // Reset image index and quantity whenever a new product is opened
+  // Reset image index, quantity, and scroll position whenever a new product is opened
   useEffect(() => {
     if (product) {
       setSelectedImgIdx(0);
       setQuantity(1);
       setIsAdded(false);
+      if (containerRef.current) {
+        containerRef.current.scrollTop = 0;
+      }
     }
   }, [product?.id]);
 
@@ -115,210 +120,232 @@ export function ProductModal({
   };
 
   const modalContent = (
-    <div className="fixed inset-0 z-50 overflow-y-auto font-sans animate-in fade-in duration-200">
-      {/* Elevated Glassmorphic Backdrop */}
-      <div
-        onClick={onClose}
-        className="fixed inset-0 bg-black/70 backdrop-blur-md transition-opacity"
-      />
-
-      <div className="flex min-h-full items-center justify-center p-3 sm:p-5">
-        {/* Modal Container with 3D Pop-in */}
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-lg bg-[var(--theme-surface)] rounded-[var(--theme-radius)] border border-[var(--theme-border)] shadow-2xl overflow-hidden p-5 sm:p-6 space-y-4 text-[var(--theme-text)] animate-in zoom-in-95 duration-200 ease-out my-auto max-h-[92vh] flex flex-col"
+    <div
+      ref={containerRef}
+      className="fixed inset-0 z-50 overflow-y-auto font-sans bg-[var(--theme-bg)] text-[var(--theme-text)] animate-in fade-in duration-200"
+    >
+      {/* Top Sticky Navigation Bar */}
+      <header
+        className="sticky top-0 z-20 backdrop-blur-md border-b px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between"
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--theme-bg) 90%, transparent)',
+          borderColor: 'color-mix(in srgb, var(--theme-text) 12%, transparent)',
+        }}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[var(--theme-text)] hover:text-[var(--theme-primary)] transition-colors cursor-pointer"
         >
-          {/* Close Button */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute top-4 right-4 p-2 rounded-full text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-subtle)] transition-colors cursor-pointer z-20"
-            aria-label="Close product details"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <ArrowLeft className="w-4 h-4 shrink-0" />
+          <span>Back to Store</span>
+        </button>
 
-          <div className="overflow-y-auto space-y-4 pr-0.5">
-            {/* Interactive Image Stage */}
-            <div className="space-y-2">
-              <div
-                onClick={handleExpandPhoto}
-                className="group relative aspect-[4/3] rounded-[var(--theme-radius-inner)] overflow-hidden bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] shadow-inner cursor-pointer"
-                title="Click to view full-screen gallery"
-              >
-                <img
-                  src={currentImg}
-                  alt={product.name}
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  onError={handleImageError}
-                />
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-2 rounded-full text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-subtle)] transition-colors cursor-pointer"
+          aria-label="Close product details"
+        >
+          <X className="w-4 h-4 sm:w-5 sm:h-5" />
+        </button>
+      </header>
 
-                {/* Badge */}
-                {product.badge && (
+      {/* Main Full-Page Shopify-Style Split Layout */}
+      <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Column: Interactive Image Stage */}
+          <div className="lg:col-span-6 space-y-3">
+            <div
+              onClick={handleExpandPhoto}
+              className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] shadow-lg cursor-pointer"
+              title="Click to view full-screen gallery"
+            >
+              <img
+                src={currentImg}
+                alt={product.name}
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                onError={handleImageError}
+              />
+
+              {/* Badge */}
+              {product.badge && (
+                <span
+                  className="absolute top-3 left-3 backdrop-blur-md text-[11px] font-bold px-2.5 py-0.5 rounded-[var(--theme-radius-inner)] border shadow-xs z-10 max-w-[calc(100%-3.5rem)] truncate flex items-center gap-1.5"
+                  style={{
+                    backgroundColor: 'color-mix(in srgb, var(--theme-spice) 14%, var(--theme-surface-translucent))',
+                    borderColor: 'color-mix(in srgb, var(--theme-spice) 35%, transparent)',
+                    color: 'var(--theme-spice)',
+                    boxShadow: '0 2px 8px color-mix(in srgb, var(--theme-spice) 18%, transparent)',
+                  }}
+                >
                   <span
-                    className="absolute top-3 left-3 backdrop-blur-md text-[11px] font-bold px-2.5 py-0.5 rounded-[var(--theme-radius-inner)] border shadow-xs z-10 shrink-0 max-w-fit truncate flex items-center gap-1.5"
-                    style={{
-                      backgroundColor: 'color-mix(in srgb, var(--theme-spice) 14%, var(--theme-surface-translucent))',
-                      borderColor: 'color-mix(in srgb, var(--theme-spice) 35%, transparent)',
-                      color: 'var(--theme-spice)',
-                      boxShadow: '0 2px 8px color-mix(in srgb, var(--theme-spice) 18%, transparent)',
-                    }}
-                  >
-                    <span
-                      className="w-1.5 h-1.5 rounded-full shrink-0"
-                      style={{ backgroundColor: 'var(--theme-spice)' }}
-                    />
-                    <span className="truncate">{product.badge}</span>
-                  </span>
-                )}
+                    className="w-1.5 h-1.5 rounded-full shrink-0"
+                    style={{ backgroundColor: 'var(--theme-spice)' }}
+                  />
+                  <span className="truncate">{product.badge}</span>
+                </span>
+              )}
 
-                {/* Expand Pill */}
-                <div className="absolute top-3 right-12 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span className="bg-[var(--theme-surface-translucent)] backdrop-blur-md text-[var(--theme-text)] text-[10px] font-mono px-2 py-0.5 rounded-[var(--theme-radius-inner)] border border-[var(--theme-border)] flex items-center gap-1 shadow-xs">
-                    <Maximize2 className="w-3 h-3" />
-                    <span>Zoom</span>
-                  </span>
-                </div>
+              {/* Expand Pill */}
+              <span className="absolute bottom-3 right-3 bg-black/65 text-white text-xs font-medium px-3 py-1.5 rounded-full flex items-center gap-1.5 backdrop-blur-xs">
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span>View Full Image</span>
+              </span>
 
-                {/* Carousel Controls (when multiple photos exist) */}
-                {images.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={handlePrevImg}
-                      className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[var(--theme-surface-translucent)] hover:bg-[var(--theme-surface)] text-[var(--theme-text)] border border-[var(--theme-border)] shadow-md flex items-center justify-center transition-all cursor-pointer z-10 hover:scale-105 active:scale-95"
-                      aria-label="Previous photo"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleNextImg}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[var(--theme-surface-translucent)] hover:bg-[var(--theme-surface)] text-[var(--theme-text)] border border-[var(--theme-border)] shadow-md flex items-center justify-center transition-all cursor-pointer z-10 hover:scale-105 active:scale-95"
-                      aria-label="Next photo"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </>
-                )}
-              </div>
-
-              {/* Thumbnails Row (when multiple photos exist) */}
+              {/* Carousel Controls */}
               {images.length > 1 && (
-                <div className="flex items-center gap-2 overflow-x-auto py-1 no-scrollbar">
-                  {images.map((img, idx) => (
-                    <button
-                      key={`${img}-${idx}`}
-                      type="button"
-                      onClick={() => setSelectedImgIdx(idx)}
-                      className={`w-12 h-12 rounded-[calc(var(--theme-radius-inner)-2px)] overflow-hidden border-2 transition-all cursor-pointer shrink-0 ${
-                        selectedImgIdx === idx
-                          ? 'border-[var(--theme-primary)] scale-105 shadow-xs'
-                          : 'border-[var(--theme-border)] opacity-65 hover:opacity-100'
-                      }`}
-                    >
-                      <img src={img} alt="" className="w-full h-full object-cover" />
-                    </button>
-                  ))}
-                  <span className="text-[10px] font-mono text-[var(--theme-text-subtle)] ml-auto pr-1">
-                    {selectedImgIdx + 1} of {images.length}
-                  </span>
-                </div>
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevImg}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 text-white shadow-md flex items-center justify-center transition-all cursor-pointer z-10"
+                    aria-label="Previous photo"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextImg}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 text-white shadow-md flex items-center justify-center transition-all cursor-pointer z-10"
+                    aria-label="Next photo"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
               )}
             </div>
 
-            {/* Product Meta & Description */}
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono uppercase text-[var(--theme-text-subtle)] tracking-wider">
-                  {product.category || 'General'}
-                </span>
-                <span className="text-[var(--theme-border-strong)]">·</span>
-                <span className="text-[11px] font-mono text-[var(--theme-primary)] flex items-center gap-1 font-medium">
-                  <Package className="w-3 h-3" />
-                  <span>In Stock</span>
+            {images.length > 1 && (
+              <div className="flex items-center gap-2.5 overflow-x-auto py-1 no-scrollbar">
+                {images.map((img, idx) => (
+                  <button
+                    key={`${img}-${idx}`}
+                    type="button"
+                    onClick={() => setSelectedImgIdx(idx)}
+                    className={`w-16 h-20 rounded-xl overflow-hidden border-2 transition-all cursor-pointer shrink-0 ${
+                      selectedImgIdx === idx
+                        ? 'border-[var(--theme-primary)] opacity-100'
+                        : 'border-[var(--theme-border)] opacity-65 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={img} alt="" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+                <span className="text-xs font-mono text-[var(--theme-text-subtle)] ml-auto pr-1">
+                  {selectedImgIdx + 1} of {images.length}
                 </span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-[var(--theme-text)] font-editorial tracking-tight">
-                {product.name}
-              </h3>
-              <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] leading-relaxed pt-1 whitespace-pre-line">
-                {product.description || 'Quality product tailored to your standards with prompt fulfillment.'}
-              </p>
-            </div>
+            )}
           </div>
 
-          {/* Pricing, Quantity Stepper & Add to Bag Footer */}
-          <div className="pt-3 border-t border-[var(--theme-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-            <div>
-              <span className="text-[10px] text-[var(--theme-text-subtle)] block uppercase font-mono tracking-wider">
+          {/* Right Column: Product Info & Actions */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider rounded-full border text-[var(--theme-primary)]"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, var(--theme-primary) 10%, transparent)',
+                  borderColor: 'color-mix(in srgb, var(--theme-primary) 22%, transparent)',
+                }}
+              >
+                {product.category || 'General'}
+              </span>
+              <span className="text-xs font-mono text-[var(--theme-primary)] flex items-center gap-1 font-medium px-2.5 py-1 rounded-full bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)]">
+                <Package className="w-3.5 h-3.5" />
+                <span>In Stock</span>
+              </span>
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[var(--theme-text)] font-editorial tracking-tight break-words">
+              {product.name}
+            </h1>
+
+            <div className="pb-5 border-b border-[var(--theme-border)]">
+              <span className="text-[11px] text-[var(--theme-text-subtle)] block uppercase font-mono tracking-wider mb-1">
                 Unit Price
               </span>
-              <div className="flex items-baseline gap-2">
-                <span className="text-lg sm:text-xl font-bold text-[var(--theme-text)] tabular-nums font-mono">
+              <div className="flex items-baseline gap-2.5">
+                <span className="text-2xl sm:text-3xl font-bold text-[var(--theme-text)] tabular-nums font-mono">
                   {effectiveCurrency} {product.price.toLocaleString()}
                 </span>
                 {quantity > 1 && (
-                  <span className="text-xs font-mono text-[var(--theme-text-muted)]">
+                  <span className="text-xs sm:text-sm font-mono text-[var(--theme-text-muted)]">
                     (Total: {effectiveCurrency} {totalPrice.toLocaleString()})
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
-              {/* Quantity Stepper */}
-              <div className="flex items-center gap-1 bg-[var(--theme-surface-subtle)] p-1 rounded-[var(--theme-radius-inner)] border border-[var(--theme-border)] shadow-xs">
+            <div className="space-y-2.5">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--theme-text)] opacity-70">
+                Product Description
+              </h2>
+              <p className="text-sm sm:text-base text-[var(--theme-text)] leading-relaxed p-5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] whitespace-pre-line">
+                {product.description || 'Quality product tailored to your standards with prompt fulfillment.'}
+              </p>
+            </div>
+
+            {/* Quantity Stepper & Add to Bag CTA */}
+            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="flex items-center justify-center gap-2 bg-[var(--theme-surface-subtle)] p-1.5 rounded-xl border border-[var(--theme-border)] shadow-xs">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   disabled={quantity <= 1}
-                  className="w-7 h-7 rounded-[calc(var(--theme-radius-inner)-2px)] bg-[var(--theme-surface)] hover:bg-[var(--theme-surface-subtle)] text-[var(--theme-text)] border border-[var(--theme-border)] flex items-center justify-center transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-90"
+                  className="w-9 h-9 rounded-lg bg-[var(--theme-surface)] hover:bg-[var(--theme-surface-subtle)] text-[var(--theme-text)] border border-[var(--theme-border)] flex items-center justify-center transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-90"
                   aria-label="Decrease quantity"
                 >
-                  <Minus className="w-3 h-3" />
+                  <Minus className="w-4 h-4" />
                 </button>
-                <span className="w-7 text-center text-xs font-semibold font-mono tabular-nums text-[var(--theme-text)]">
+                <span className="w-9 text-center text-sm font-semibold font-mono tabular-nums text-[var(--theme-text)]">
                   {quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(99, q + 1))}
-                  className="w-7 h-7 rounded-[calc(var(--theme-radius-inner)-2px)] bg-[var(--theme-surface)] hover:bg-[var(--theme-surface-subtle)] text-[var(--theme-text)] border border-[var(--theme-border)] flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                  className="w-9 h-9 rounded-lg bg-[var(--theme-surface)] hover:bg-[var(--theme-surface-subtle)] text-[var(--theme-text)] border border-[var(--theme-border)] flex items-center justify-center transition-all cursor-pointer active:scale-90"
                   aria-label="Increase quantity"
                 >
-                  <Plus className="w-3 h-3" />
+                  <Plus className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Add to Bag Action */}
               {onAddToCart && (
                 <button
                   type="button"
                   onClick={handleAddToCart}
                   disabled={isAdded}
-                  className="flex-1 sm:flex-initial bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold px-5 py-2.5 rounded-[var(--theme-radius-inner)] transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm hover:shadow-md active:scale-95 disabled:opacity-90"
+                  className="flex-1 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-sm sm:text-base font-bold px-6 py-4 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg hover:shadow-xl active:scale-[0.99] disabled:opacity-90"
                 >
                   {isAdded ? (
                     <>
-                      <Check className="w-4 h-4 text-emerald-400" />
+                      <Check className="w-5 h-5 text-emerald-400" />
                       <span>Added to Bag!</span>
                     </>
                   ) : (
                     <>
-                      <Plus className="w-4 h-4" />
+                      <Plus className="w-5 h-5" />
                       <span>Add to Bag</span>
                     </>
                   )}
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="sm:w-auto px-5 py-4 rounded-xl font-semibold text-sm text-[var(--theme-text)] bg-[var(--theme-surface-subtle)] hover:brightness-95 transition-colors cursor-pointer"
+              >
+                Back to Store
+              </button>
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 
