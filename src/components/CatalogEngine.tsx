@@ -560,7 +560,7 @@ export function CatalogEngine({
             {/* Paginated Products Grid with Loading, Error and Empty States */}
             {isLoading && activeProducts.length === 0 ? (
               <div className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
                   {Array.from({ length: 6 }).map((_, i) => (
                     <div
                       key={`skeleton-${i}`}
@@ -665,7 +665,7 @@ export function CatalogEngine({
               </div>
             ) : (
               <div className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
                   {paginatedProducts.map((product) => {
                     const inCart = (cart || []).find((i) => i.id === product.id);
                     return (
@@ -798,7 +798,7 @@ export function CatalogEngine({
 
           {/* 8-Product Grid with Loading, Error and Empty States */}
           {isLoading && activeProducts.length === 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={`home-skeleton-${i}`}
@@ -852,7 +852,7 @@ export function CatalogEngine({
             </div>
           ) : (
             <div className="space-y-8">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                 {paginatedProducts.map((product) => {
                   const inCart = (cart || []).find((i) => i.id === product.id);
                   return (

@@ -223,7 +223,7 @@ export function ProductCard({
       </div>
 
       {/* Card Content with 3D Leaf Depth */}
-      <div className="card-3d-leaf p-4 sm:p-5 flex-1 flex flex-col justify-between bg-[var(--theme-surface)]">
+      <div className="card-3d-leaf p-3 sm:p-4 flex-1 flex flex-col justify-between bg-[var(--theme-surface)]">
         <div>
           <span className="text-[10px] font-mono text-[var(--theme-primary)] font-semibold uppercase tracking-wider block mb-1 truncate">
             {product.category || 'General'}
@@ -231,12 +231,12 @@ export function ProductCard({
           <h3 className="font-semibold text-sm sm:text-base text-[var(--theme-text)] group-hover:text-[var(--theme-primary)] transition-colors duration-200 line-clamp-1">
             {product.name}
           </h3>
-          <p className="text-xs text-[var(--theme-text-muted)] line-clamp-2 mt-1 leading-relaxed min-h-[2.25rem]">
+          <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] line-clamp-2 mt-1 leading-relaxed min-h-[2.25rem]">
             {product.description || 'Quality product tailored to your standards.'}
           </p>
         </div>
 
-        <div className="mt-auto pt-3 border-t border-[var(--theme-border)] flex items-center justify-between gap-2">
+        <div className="mt-auto pt-3 border-t border-[var(--theme-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-2">
           <div className="min-w-0">
             <span className="text-[10px] text-[var(--theme-text-subtle)] block uppercase font-mono tracking-wider">Price</span>
             <span className="text-sm sm:text-base font-bold text-[var(--theme-text)] tabular-nums font-mono truncate block">
