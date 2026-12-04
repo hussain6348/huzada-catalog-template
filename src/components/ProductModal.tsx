@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import type { Product } from '../lib/types';
 import {
   ArrowLeft,
-  X,
   Plus,
   Minus,
   Check,
@@ -49,7 +48,7 @@ export function ProductModal({
     }
   }, [product?.id]);
 
-  // Lock background body scroll while modal is active
+  // Lock background body scroll while detail view is active
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return;
     const originalOverflow = document.body.style.overflow;
@@ -59,7 +58,7 @@ export function ProductModal({
     };
   }, [isOpen]);
 
-  // Keyboard navigation: Escape closes, Left/Right browses gallery
+  // Keyboard navigation: Escape closes
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -124,12 +123,12 @@ export function ProductModal({
       ref={containerRef}
       className="fixed inset-0 z-50 overflow-y-auto font-sans bg-[var(--theme-bg)] text-[var(--theme-text)] animate-in fade-in duration-200"
     >
-      {/* Top Sticky Navigation Bar */}
+      {/* Clean Single Sticky Top Bar */}
       <header
         className="sticky top-0 z-20 backdrop-blur-md border-b px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between"
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--theme-bg) 90%, transparent)',
-          borderColor: 'color-mix(in srgb, var(--theme-text) 12%, transparent)',
+          backgroundColor: 'color-mix(in srgb, var(--theme-bg) 92%, transparent)',
+          borderColor: 'color-mix(in srgb, var(--theme-text) 10%, transparent)',
         }}
       >
         <button
@@ -141,25 +140,20 @@ export function ProductModal({
           <span>Back to Store</span>
         </button>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="p-2 rounded-full text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-subtle)] transition-colors cursor-pointer"
-          aria-label="Close product details"
-        >
-          <X className="w-4 h-4 sm:w-5 sm:h-5" />
-        </button>
+        <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)] truncate max-w-[45%]">
+          {product.category || 'Product'}
+        </span>
       </header>
 
       {/* Main Full-Page Shopify-Style Split Layout */}
-      <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 pb-24">
+      <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 pb-28 lg:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Interactive Image Stage */}
-          <div className="lg:col-span-6 space-y-3">
+          {/* Left Column: Sticky Clean Media Stage */}
+          <div className="lg:col-span-6 lg:sticky lg:top-20 space-y-3">
             <div
               onClick={handleExpandPhoto}
-              className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] shadow-lg cursor-pointer"
-              title="Click to view full-screen gallery"
+              className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] shadow-md cursor-pointer"
+              title="Click or tap to inspect full screen"
             >
               <img
                 src={currentImg}
@@ -167,7 +161,7 @@ export function ProductModal({
                 referrerPolicy="no-referrer"
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
                 onError={handleImageError}
               />
 
@@ -189,12 +183,6 @@ export function ProductModal({
                   <span className="truncate">{product.badge}</span>
                 </span>
               )}
-
-              {/* Expand Pill */}
-              <span className="absolute bottom-3 right-3 bg-black/65 text-white text-xs font-medium px-3 py-1.5 rounded-full flex items-center gap-1.5 backdrop-blur-xs">
-                <Maximize2 className="w-3.5 h-3.5" />
-                <span>View Full Image</span>
-              </span>
 
               {/* Carousel Controls */}
               {images.length > 1 && (
@@ -219,6 +207,23 @@ export function ProductModal({
               )}
             </div>
 
+            {/* Subtle Non-Overlapping Caption Strip */}
+            <div className="flex items-center justify-between px-1 text-xs text-[var(--theme-text-muted)]">
+              <button
+                type="button"
+                onClick={handleExpandPhoto}
+                className="inline-flex items-center gap-1.5 hover:text-[var(--theme-primary)] transition-colors cursor-pointer"
+              >
+                <Maximize2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Click or tap image to inspect full screen</span>
+              </button>
+              {images.length > 1 && (
+                <span className="font-mono text-[11px] tabular-nums">
+                  {selectedImgIdx + 1} / {images.length}
+                </span>
+              )}
+            </div>
+
             {images.length > 1 && (
               <div className="flex items-center gap-2.5 overflow-x-auto py-1 no-scrollbar">
                 {images.map((img, idx) => (
@@ -235,18 +240,15 @@ export function ProductModal({
                     <img src={img} alt="" className="w-full h-full object-cover" />
                   </button>
                 ))}
-                <span className="text-xs font-mono text-[var(--theme-text-subtle)] ml-auto pr-1">
-                  {selectedImgIdx + 1} of {images.length}
-                </span>
               </div>
             )}
           </div>
 
-          {/* Right Column: Product Info & Actions */}
+          {/* Right Column: Structured Product Details & Actions */}
           <div className="lg:col-span-6 space-y-6">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className="px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider rounded-full border text-[var(--theme-primary)]"
+                className="px-3 py-1 text-[11px] font-mono font-bold uppercase tracking-wider rounded-full border text-[var(--theme-primary)]"
                 style={{
                   backgroundColor: 'color-mix(in srgb, var(--theme-primary) 10%, transparent)',
                   borderColor: 'color-mix(in srgb, var(--theme-primary) 22%, transparent)',
@@ -254,28 +256,25 @@ export function ProductModal({
               >
                 {product.category || 'General'}
               </span>
-              <span className="text-xs font-mono text-[var(--theme-primary)] flex items-center gap-1 font-medium px-2.5 py-1 rounded-full bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)]">
+              <span className="text-[11px] font-mono text-[var(--theme-primary)] flex items-center gap-1 font-medium px-2.5 py-1 rounded-full bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)]">
                 <Package className="w-3.5 h-3.5" />
                 <span>In Stock</span>
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[var(--theme-text)] font-editorial tracking-tight break-words">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[var(--theme-text)] font-editorial tracking-tight break-words leading-tight">
               {product.name}
             </h1>
 
-            <div className="pb-5 border-b border-[var(--theme-border)]">
-              <span className="text-[11px] text-[var(--theme-text-subtle)] block uppercase font-mono tracking-wider mb-1.5">
-                Unit Price
-              </span>
+            <div className="pb-6 border-b border-[var(--theme-border)]">
               <div
-                className="inline-flex flex-wrap items-baseline gap-2.5 px-4 py-2.5 rounded-xl border shadow-xs"
+                className="inline-flex flex-wrap items-baseline gap-2.5 px-4 py-2.5 rounded-xl border"
                 style={{
                   backgroundColor: 'color-mix(in srgb, var(--theme-primary) 10%, transparent)',
                   borderColor: 'color-mix(in srgb, var(--theme-primary) 26%, transparent)',
                 }}
               >
-                <span className="text-2xl sm:text-3xl font-extrabold text-[var(--theme-primary)] tabular-nums font-mono">
+                <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--theme-primary)] tabular-nums font-mono">
                   {effectiveCurrency} {product.price.toLocaleString()}
                 </span>
                 {quantity > 1 && (
@@ -287,7 +286,7 @@ export function ProductModal({
             </div>
 
             <div className="space-y-2.5">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--theme-text)] opacity-70">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--theme-text)] opacity-65">
                 Product Description
               </h2>
               <p className="text-sm sm:text-base text-[var(--theme-text)] leading-relaxed p-5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] whitespace-pre-line">
@@ -295,9 +294,9 @@ export function ProductModal({
               </p>
             </div>
 
-            {/* Quantity Stepper & Add to Bag CTA */}
-            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <div className="flex items-center justify-center gap-2 bg-[var(--theme-surface-subtle)] p-1.5 rounded-xl border border-[var(--theme-border)] shadow-xs">
+            {/* Desktop Quantity Stepper & Add to Bag CTA */}
+            <div className="hidden lg:flex items-center gap-3 pt-2">
+              <div className="flex items-center gap-2 bg-[var(--theme-surface-subtle)] p-1.5 rounded-xl border border-[var(--theme-border)] shadow-xs">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -325,7 +324,7 @@ export function ProductModal({
                   type="button"
                   onClick={handleAddToCart}
                   disabled={isAdded}
-                  className="flex-1 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-sm sm:text-base font-bold px-6 py-4 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg hover:shadow-xl active:scale-[0.99] disabled:opacity-90"
+                  className="flex-1 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-base font-bold px-6 py-4 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg hover:shadow-xl active:scale-[0.99] disabled:opacity-90"
                 >
                   {isAdded ? (
                     <>
@@ -344,7 +343,7 @@ export function ProductModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="sm:w-auto px-5 py-4 rounded-xl font-semibold text-sm text-[var(--theme-text)] bg-[var(--theme-surface-subtle)] hover:brightness-95 transition-colors cursor-pointer"
+                className="px-5 py-4 rounded-xl font-semibold text-sm text-[var(--theme-text)] bg-[var(--theme-surface-subtle)] hover:brightness-95 transition-colors cursor-pointer"
               >
                 Back to Store
               </button>
@@ -352,6 +351,61 @@ export function ProductModal({
           </div>
         </div>
       </main>
+
+      {/* Thumb-Friendly Sticky Mobile Bottom Bar */}
+      <div
+        className="lg:hidden fixed inset-x-0 bottom-0 z-30 backdrop-blur-lg border-t px-4 py-3 flex items-center justify-between gap-3"
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--theme-bg) 94%, transparent)',
+          borderColor: 'color-mix(in srgb, var(--theme-text) 12%, transparent)',
+        }}
+      >
+        <div className="min-w-0">
+          <span className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">
+            {quantity > 1 ? `Total (${quantity})` : 'Price'}
+          </span>
+          <span className="block font-mono font-bold text-base text-[var(--theme-text)] truncate">
+            {effectiveCurrency} {totalPrice.toLocaleString()}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1 bg-[var(--theme-surface-subtle)] p-1 rounded-lg border border-[var(--theme-border)]">
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              disabled={quantity <= 1}
+              className="w-7 h-7 rounded bg-[var(--theme-surface)] text-[var(--theme-text)] flex items-center justify-center disabled:opacity-40 cursor-pointer"
+              aria-label="Decrease quantity"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            <span className="w-6 text-center text-xs font-mono font-semibold tabular-nums">
+              {quantity}
+            </span>
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+              className="w-7 h-7 rounded bg-[var(--theme-surface)] text-[var(--theme-text)] flex items-center justify-center cursor-pointer"
+              aria-label="Increase quantity"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {onAddToCart && (
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={isAdded}
+              className="bg-[var(--theme-primary)] text-[var(--theme-on-primary)] font-bold px-4 py-2.5 rounded-xl hover:brightness-110 active:scale-95 transition-[transform,filter] shadow-md cursor-pointer flex items-center gap-1.5 text-sm"
+            >
+              {isAdded ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+              <span>{isAdded ? 'Added' : 'Add to Bag'}</span>
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 
