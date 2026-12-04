@@ -95,6 +95,42 @@ export function Admin({ onLogout }: AdminProps = {}) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [inventory, setInventory] = useState<Product[]>(() => getStoredProducts());
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const SEEN_RECORDS_STORAGE_KEY = 'huzada_admin_seen_records_v1';
+  const [seenRecordIds, setSeenRecordIds] = useState<Record<'booking' | 'appointment' | 'order', string[]>>(() => {
+    try {
+      const raw = localStorage.getItem(SEEN_RECORDS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          booking: Array.isArray(parsed?.booking) ? parsed.booking.map(String) : [],
+          appointment: Array.isArray(parsed?.appointment) ? parsed.appointment.map(String) : [],
+          order: Array.isArray(parsed?.order) ? parsed.order.map(String) : [],
+        };
+      }
+    } catch {}
+    return { booking: [], appointment: [], order: [] };
+  });
+
+  const markRecordSeen = (type: 'booking' | 'appointment' | 'order', id: unknown) => {
+    if (id == null) return;
+    const normalizedId = String(id).trim();
+    if (!normalizedId) return;
+    setSeenRecordIds(prev => {
+      if (prev[type].includes(normalizedId)) return prev;
+      const next = { ...prev, [type]: [...prev[type], normalizedId] };
+      try {
+        localStorage.setItem(SEEN_RECORDS_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const isRecordSeen = (type: 'booking' | 'appointment' | 'order', id: unknown) => {
+    if (id == null) return true;
+    const normalizedId = String(id).trim();
+    if (!normalizedId) return true;
+    return seenRecordIds[type].includes(normalizedId);
+  };
   const [orderSearchQuery, setOrderSearchQuery] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState<string>('all');
   const [copiedOrderId, setCopiedOrderId] = useState(false);
@@ -1674,7 +1710,10 @@ export function Admin({ onLogout }: AdminProps = {}) {
                     return (
                       <div
                         key={order.id}
-                        onClick={() => setSelectedOrderId(order.id)}
+                        onClick={() => {
+                          markRecordSeen('order', order.id);
+                          setSelectedOrderId(order.id);
+                        }}
                         className={`bg-white rounded-2xl border p-4 sm:p-5 transition-all cursor-pointer shadow-xs ${
                           isSelected
                             ? 'border-zinc-900 ring-2 ring-zinc-900/10'
@@ -1687,19 +1726,25 @@ export function Admin({ onLogout }: AdminProps = {}) {
                               <span className="font-mono text-xs font-bold text-zinc-900">
                                 {order.id}
                               </span>
-                              <span
-                                className={`text-[10px] font-semibold px-2 py-0.5 rounded capitalize ${
-                                  order.status === 'completed'
-                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                    : order.status === 'processing'
-                                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                    : order.status === 'cancelled'
-                                    ? 'bg-red-50 text-red-700 border border-red-200'
-                                    : 'bg-amber-50 text-amber-700 border border-amber-200'
-                                }`}
-                              >
-                                {order.status}
-                              </span>
+                              {order.status === 'pending' ? (
+                                !isRecordSeen('order', order.id) && (
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider bg-emerald-500 text-white">
+                                    NEW
+                                  </span>
+                                )
+                              ) : (
+                                <span
+                                  className={`text-[10px] font-semibold px-2 py-0.5 rounded capitalize ${
+                                    order.status === 'completed'
+                                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                      : order.status === 'processing'
+                                      ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                      : 'bg-red-50 text-red-700 border border-red-200'
+                                  }`}
+                                >
+                                  {order.status}
+                                </span>
+                              )}
                             </div>
 
                             <div className="text-sm font-semibold text-zinc-900 truncate">
