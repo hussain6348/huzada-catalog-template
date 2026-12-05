@@ -1045,7 +1045,7 @@ export function CatalogEngine({
                   </div>
                   <div className="flex items-center justify-between pt-1 border-t border-[var(--theme-border)]">
                     <span className="text-sm font-semibold text-[var(--theme-text)]">Total Payable</span>
-                    <span className="text-base font-bold text-[var(--theme-text)] font-mono tabular-nums">
+                    <span className="text-base sm:text-lg font-extrabold text-[var(--theme-primary)] font-mono tabular-nums">
                       {cart[0]?.currencySymbol || effectiveCurrency} {cartTotal.toLocaleString()}
                     </span>
                   </div>

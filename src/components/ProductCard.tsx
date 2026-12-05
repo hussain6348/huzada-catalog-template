@@ -214,8 +214,14 @@ export function ProductCard({
 
         <div className="mt-auto pt-3 border-t border-[var(--theme-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-2">
           <div className="min-w-0">
-            <span className="text-[10px] text-[var(--theme-text-subtle)] block uppercase font-mono tracking-wider">Price</span>
-            <span className="text-sm sm:text-base font-bold text-[var(--theme-text)] tabular-nums font-mono truncate block">
+            <span className="text-[10px] text-[var(--theme-text-subtle)] block uppercase font-mono tracking-wider mb-1">Price</span>
+            <span
+              className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-sm sm:text-base font-extrabold tracking-tight text-[var(--theme-primary)] tabular-nums font-mono border max-w-full truncate"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--theme-primary) 10%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--theme-primary) 24%, transparent)',
+              }}
+            >
               {effectiveCurrency} {product.price.toLocaleString()}
             </span>
           </div>

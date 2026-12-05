@@ -246,7 +246,7 @@ export function CheckoutModal({
             <div className="bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] rounded-[var(--theme-radius-inner)] p-4 text-left space-y-2.5 text-xs text-[var(--theme-text-muted)] shadow-xs">
               <div className="flex justify-between items-center pb-2 border-b border-[var(--theme-border)]">
                 <span className="font-semibold text-[var(--theme-text)]">Total Payable on Delivery</span>
-                <span className="font-bold text-base text-[var(--theme-text)] tabular-nums font-mono">
+                <span className="font-extrabold text-base text-[var(--theme-primary)] tabular-nums font-mono">
                   {effectiveCurrency} {total.toLocaleString()}
                 </span>
               </div>
@@ -337,7 +337,7 @@ export function CheckoutModal({
                             </p>
                           </div>
                         </div>
-                        <span className="font-semibold text-xs text-[var(--theme-text)] tabular-nums shrink-0 font-mono">
+                        <span className="font-bold text-xs text-[var(--theme-primary)] tabular-nums shrink-0 font-mono">
                           {item.currencySymbol || effectiveCurrency}{' '}
                           {(item.price * item.quantity).toLocaleString()}
                         </span>
@@ -452,7 +452,7 @@ export function CheckoutModal({
             <div className="pt-2 border-t border-[var(--theme-border)] space-y-3">
               <div className="flex justify-between items-baseline">
                 <span className="text-xs sm:text-sm font-medium text-[var(--theme-text-muted)]">Total Due on Arrival:</span>
-                <span className="text-lg sm:text-xl font-bold text-[var(--theme-text)] tabular-nums font-mono">
+                <span className="text-lg sm:text-xl font-extrabold text-[var(--theme-primary)] tabular-nums font-mono">
                   {effectiveCurrency} {total.toLocaleString()}
                 </span>
               </div>
