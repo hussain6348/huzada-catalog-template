@@ -264,20 +264,27 @@ export function ProductModal({
 
             {/* 3. Prominent Price Row */}
             <div
-              className="inline-flex flex-wrap items-baseline gap-2.5 px-4 py-2.5 rounded-xl border"
+              className="inline-flex flex-col px-5 py-3.5 rounded-2xl max-w-full"
               style={{
-                backgroundColor: 'color-mix(in srgb, var(--theme-primary) 10%, transparent)',
-                borderColor: 'color-mix(in srgb, var(--theme-primary) 26%, transparent)',
+                background: 'linear-gradient(135deg, color-mix(in srgb, var(--theme-primary) 18%, var(--theme-surface)), color-mix(in srgb, var(--theme-spice, var(--theme-primary)) 12%, var(--theme-surface)))',
+                border: '1px solid color-mix(in srgb, var(--theme-primary) 45%, transparent)',
+                boxShadow: '0 6px 20px -4px color-mix(in srgb, var(--theme-primary) 28%, transparent)',
               }}
             >
-              <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--theme-primary)] tabular-nums font-mono">
-                {effectiveCurrency} {product.price.toLocaleString()}
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-[var(--theme-primary)] font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)] shrink-0" aria-hidden="true" />
+                Unit Price
               </span>
-              {quantity > 1 && (
-                <span className="text-xs sm:text-sm font-mono text-[var(--theme-text-muted)]">
-                  (Total: {effectiveCurrency} {totalPrice.toLocaleString()})
+              <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
+                <span className="text-2xl sm:text-4xl font-black tracking-tight text-[var(--theme-text)] tabular-nums font-mono">
+                  {effectiveCurrency} {product.price.toLocaleString()}
                 </span>
-              )}
+                {quantity > 1 && (
+                  <span className="text-xs sm:text-sm font-mono font-bold text-[var(--theme-primary)] tabular-nums">
+                    (Total: {effectiveCurrency} {totalPrice.toLocaleString()})
+                  </span>
+                )}
+              </div>
             </div>
 
             {/* 4. Action Row (Quantity Stepper + Add to Bag right below price) */}

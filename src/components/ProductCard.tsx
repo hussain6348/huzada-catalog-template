@@ -216,13 +216,15 @@ export function ProductCard({
           <div className="min-w-0">
             <span className="text-[10px] text-[var(--theme-text-subtle)] block uppercase font-mono tracking-wider mb-1">Price</span>
             <span
-              className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-sm sm:text-base font-extrabold tracking-tight text-[var(--theme-primary)] tabular-nums font-mono border max-w-full truncate"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-base sm:text-lg font-black tracking-tight text-[var(--theme-text)] tabular-nums font-mono max-w-full truncate"
               style={{
-                backgroundColor: 'color-mix(in srgb, var(--theme-primary) 10%, transparent)',
-                borderColor: 'color-mix(in srgb, var(--theme-primary) 24%, transparent)',
+                background: 'linear-gradient(135deg, color-mix(in srgb, var(--theme-primary) 18%, var(--theme-surface)), color-mix(in srgb, var(--theme-spice, var(--theme-primary)) 12%, var(--theme-surface)))',
+                border: '1px solid color-mix(in srgb, var(--theme-primary) 42%, transparent)',
+                boxShadow: '0 3px 12px -3px color-mix(in srgb, var(--theme-primary) 26%, transparent)',
               }}
             >
-              {effectiveCurrency} {product.price.toLocaleString()}
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)] shrink-0" aria-hidden="true" />
+              <span className="truncate">{effectiveCurrency} {product.price.toLocaleString()}</span>
             </span>
           </div>
 

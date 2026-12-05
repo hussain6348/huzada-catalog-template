@@ -246,8 +246,16 @@ export function CheckoutModal({
             <div className="bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] rounded-[var(--theme-radius-inner)] p-4 text-left space-y-2.5 text-xs text-[var(--theme-text-muted)] shadow-xs">
               <div className="flex justify-between items-center pb-2 border-b border-[var(--theme-border)]">
                 <span className="font-semibold text-[var(--theme-text)]">Total Payable on Delivery</span>
-                <span className="font-extrabold text-base text-[var(--theme-primary)] tabular-nums font-mono">
-                  {effectiveCurrency} {total.toLocaleString()}
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl font-black text-base text-[var(--theme-text)] tabular-nums font-mono"
+                  style={{
+                    background: 'linear-gradient(135deg, color-mix(in srgb, var(--theme-primary) 18%, var(--theme-surface)), color-mix(in srgb, var(--theme-spice, var(--theme-primary)) 12%, var(--theme-surface)))',
+                    border: '1px solid color-mix(in srgb, var(--theme-primary) 42%, transparent)',
+                    boxShadow: '0 3px 12px -3px color-mix(in srgb, var(--theme-primary) 26%, transparent)',
+                  }}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)] shrink-0" aria-hidden="true" />
+                  <span>{effectiveCurrency} {total.toLocaleString()}</span>
                 </span>
               </div>
               <div className="flex items-center justify-between">
@@ -450,10 +458,18 @@ export function CheckoutModal({
 
             {/* Footer Summary & Action */}
             <div className="pt-2 border-t border-[var(--theme-border)] space-y-3">
-              <div className="flex justify-between items-baseline">
+              <div className="flex justify-between items-center">
                 <span className="text-xs sm:text-sm font-medium text-[var(--theme-text-muted)]">Total Due on Arrival:</span>
-                <span className="text-lg sm:text-xl font-extrabold text-[var(--theme-primary)] tabular-nums font-mono">
-                  {effectiveCurrency} {total.toLocaleString()}
+                <span
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-xl text-lg sm:text-xl font-black text-[var(--theme-text)] tabular-nums font-mono"
+                  style={{
+                    background: 'linear-gradient(135deg, color-mix(in srgb, var(--theme-primary) 18%, var(--theme-surface)), color-mix(in srgb, var(--theme-spice, var(--theme-primary)) 12%, var(--theme-surface)))',
+                    border: '1px solid color-mix(in srgb, var(--theme-primary) 42%, transparent)',
+                    boxShadow: '0 3px 12px -3px color-mix(in srgb, var(--theme-primary) 26%, transparent)',
+                  }}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)] shrink-0" aria-hidden="true" />
+                  <span>{effectiveCurrency} {total.toLocaleString()}</span>
                 </span>
               </div>
 
