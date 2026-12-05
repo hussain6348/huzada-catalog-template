@@ -52,7 +52,16 @@ export function isValidCssColor(value: unknown): value is string {
 }
 
 function getHexLuminance(color: string): number | null {
-  const cleaned = color.trim().replace('#', '');
+  const trimmed = color.trim();
+  const rgbMatch = trimmed.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
+  if (rgbMatch) {
+    const r = Math.min(255, parseInt(rgbMatch[1], 10) || 0);
+    const g = Math.min(255, parseInt(rgbMatch[2], 10) || 0);
+    const b = Math.min(255, parseInt(rgbMatch[3], 10) || 0);
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  }
+
+  const cleaned = trimmed.replace('#', '');
   if (!/^[0-9a-f]+$/i.test(cleaned)) return null;
   let fullHex = cleaned;
   if (cleaned.length === 3 || cleaned.length === 4) {
@@ -248,9 +257,9 @@ export function applyThemeToDocument(rawInput: any): ValidatedThemeSnapshot {
     rootStyle.setProperty('--theme-accent-soft', `color-mix(in srgb, ${snapshot.accentColor} 14%, transparent)`);
     rootStyle.setProperty('--theme-spice', snapshot.spiceColor);
     rootStyle.setProperty('--theme-spice-soft', `color-mix(in srgb, ${snapshot.spiceColor} 14%, transparent)`);
-    rootStyle.setProperty('--theme-on-spice', computeOnPrimaryColor(snapshot.spiceColor));
     const spiceLuminance = getHexLuminance(snapshot.spiceColor);
     const isLightSpice = spiceLuminance !== null && spiceLuminance > 0.5;
+    rootStyle.setProperty('--theme-on-spice', isLightSpice ? '#0f172a' : '#ffffff');
     rootStyle.setProperty('--spice-contrast-text', isLightSpice ? '#0f172a' : '#ffffff');
     rootStyle.setProperty(
       '--spice-contrast-border',

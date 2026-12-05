@@ -64,6 +64,23 @@
                 if (isSafeColor(theme.spiceColor)) {
                   rootStyle.setProperty('--theme-spice', theme.spiceColor);
                   rootStyle.setProperty('--theme-spice-soft', 'color-mix(in srgb, ' + theme.spiceColor + ' 14%, transparent)');
+                  var sc = theme.spiceColor.trim();
+                  var sLum = null;
+                  var rgbM = sc.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
+                  if (rgbM) {
+                    sLum = (0.2126 * (+rgbM[1]) + 0.7152 * (+rgbM[2]) + 0.0722 * (+rgbM[3])) / 255;
+                  } else {
+                    var hx = sc.replace('#', '');
+                    if (/^[0-9a-f]+$/i.test(hx)) {
+                      if (hx.length === 3 || hx.length === 4) hx = hx[0]+hx[0]+hx[1]+hx[1]+hx[2]+hx[2];
+                      if (hx.length >= 6) sLum = (0.2126 * parseInt(hx.slice(0,2),16) + 0.7152 * parseInt(hx.slice(2,4),16) + 0.0722 * parseInt(hx.slice(4,6),16)) / 255;
+                    }
+                  }
+                  var lightSpice = sLum !== null && sLum > 0.5;
+                  rootStyle.setProperty('--theme-on-spice', lightSpice ? '#0f172a' : '#ffffff');
+                  rootStyle.setProperty('--spice-contrast-text', lightSpice ? '#0f172a' : '#ffffff');
+                  rootStyle.setProperty('--spice-contrast-border', lightSpice ? 'rgba(15, 23, 42, 0.24)' : 'rgba(255, 255, 255, 0.22)');
+                  rootStyle.setProperty('--spice-contrast-shadow', lightSpice ? '0 2px 8px rgba(15, 23, 42, 0.14)' : '0 2px 10px rgba(0, 0, 0, 0.22)');
                 }
                 if (isSafeColor(theme.bgColor)) rootStyle.setProperty('--theme-bg', theme.bgColor);
                 if (isSafeColor(theme.textColor)) rootStyle.setProperty('--theme-text', theme.textColor);
