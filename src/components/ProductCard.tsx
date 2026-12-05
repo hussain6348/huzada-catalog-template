@@ -219,9 +219,9 @@ export function ProductCard({
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-base sm:text-lg font-black tracking-tight tabular-nums font-mono max-w-full truncate"
               style={{
                 backgroundColor: 'var(--theme-spice, #ea580c)',
-                color: 'var(--theme-on-spice, #ffffff)',
-                border: '1px solid color-mix(in srgb, var(--theme-on-spice, #ffffff) 18%, transparent)',
-                boxShadow: '0 4px 14px -3px color-mix(in srgb, var(--theme-spice, #ea580c) 45%, transparent)',
+                color: 'var(--spice-contrast-text, var(--theme-on-spice, #ffffff))',
+                border: '1px solid var(--spice-contrast-border, rgba(255, 255, 255, 0.22))',
+                boxShadow: 'var(--spice-contrast-shadow, 0 2px 10px rgba(0, 0, 0, 0.22))',
               }}
             >
               <span className="truncate">{effectiveCurrency} {product.price.toLocaleString()}</span>

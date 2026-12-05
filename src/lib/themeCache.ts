@@ -249,6 +249,17 @@ export function applyThemeToDocument(rawInput: any): ValidatedThemeSnapshot {
     rootStyle.setProperty('--theme-spice', snapshot.spiceColor);
     rootStyle.setProperty('--theme-spice-soft', `color-mix(in srgb, ${snapshot.spiceColor} 14%, transparent)`);
     rootStyle.setProperty('--theme-on-spice', computeOnPrimaryColor(snapshot.spiceColor));
+    const spiceLuminance = getHexLuminance(snapshot.spiceColor);
+    const isLightSpice = spiceLuminance !== null && spiceLuminance > 0.5;
+    rootStyle.setProperty('--spice-contrast-text', isLightSpice ? '#0f172a' : '#ffffff');
+    rootStyle.setProperty(
+      '--spice-contrast-border',
+      isLightSpice ? 'rgba(15, 23, 42, 0.24)' : 'rgba(255, 255, 255, 0.22)'
+    );
+    rootStyle.setProperty(
+      '--spice-contrast-shadow',
+      isLightSpice ? '0 2px 8px rgba(15, 23, 42, 0.14)' : '0 2px 10px rgba(0, 0, 0, 0.22)'
+    );
     rootStyle.setProperty('--theme-bg', snapshot.bgColor);
     rootStyle.setProperty('--theme-text', snapshot.textColor);
     rootStyle.setProperty('--theme-on-primary', snapshot.onPrimaryColor);
