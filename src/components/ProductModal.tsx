@@ -266,21 +266,21 @@ export function ProductModal({
             <div
               className="inline-flex flex-col px-5 py-3.5 rounded-2xl max-w-full"
               style={{
-                background: 'linear-gradient(135deg, color-mix(in srgb, var(--theme-primary) 18%, var(--theme-surface)), color-mix(in srgb, var(--theme-spice, var(--theme-primary)) 12%, var(--theme-surface)))',
-                border: '1px solid color-mix(in srgb, var(--theme-primary) 45%, transparent)',
-                boxShadow: '0 6px 20px -4px color-mix(in srgb, var(--theme-primary) 28%, transparent)',
+                backgroundColor: 'var(--theme-spice, #ea580c)',
+                color: 'var(--theme-on-spice, #ffffff)',
+                border: '1px solid color-mix(in srgb, var(--theme-on-spice, #ffffff) 20%, transparent)',
+                boxShadow: '0 6px 22px -4px color-mix(in srgb, var(--theme-spice, #ea580c) 45%, transparent)',
               }}
             >
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-[var(--theme-primary)] font-bold">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)] shrink-0" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest opacity-90 font-bold">
                 Unit Price
               </span>
               <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
-                <span className="text-2xl sm:text-4xl font-black tracking-tight text-[var(--theme-text)] tabular-nums font-mono">
+                <span className="text-2xl sm:text-4xl font-black tracking-tight tabular-nums font-mono">
                   {effectiveCurrency} {product.price.toLocaleString()}
                 </span>
                 {quantity > 1 && (
-                  <span className="text-xs sm:text-sm font-mono font-bold text-[var(--theme-primary)] tabular-nums">
+                  <span className="text-xs sm:text-sm font-mono font-bold opacity-90 tabular-nums">
                     (Total: {effectiveCurrency} {totalPrice.toLocaleString()})
                   </span>
                 )}

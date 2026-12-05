@@ -247,14 +247,14 @@ export function CheckoutModal({
               <div className="flex justify-between items-center pb-2 border-b border-[var(--theme-border)]">
                 <span className="font-semibold text-[var(--theme-text)]">Total Payable on Delivery</span>
                 <span
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl font-black text-base text-[var(--theme-text)] tabular-nums font-mono"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl font-black text-base tabular-nums font-mono"
                   style={{
-                    background: 'linear-gradient(135deg, color-mix(in srgb, var(--theme-primary) 18%, var(--theme-surface)), color-mix(in srgb, var(--theme-spice, var(--theme-primary)) 12%, var(--theme-surface)))',
-                    border: '1px solid color-mix(in srgb, var(--theme-primary) 42%, transparent)',
-                    boxShadow: '0 3px 12px -3px color-mix(in srgb, var(--theme-primary) 26%, transparent)',
+                    backgroundColor: 'var(--theme-spice, #ea580c)',
+                    color: 'var(--theme-on-spice, #ffffff)',
+                    border: '1px solid color-mix(in srgb, var(--theme-on-spice, #ffffff) 18%, transparent)',
+                    boxShadow: '0 4px 14px -3px color-mix(in srgb, var(--theme-spice, #ea580c) 45%, transparent)',
                   }}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)] shrink-0" aria-hidden="true" />
                   <span>{effectiveCurrency} {total.toLocaleString()}</span>
                 </span>
               </div>
@@ -461,14 +461,14 @@ export function CheckoutModal({
               <div className="flex justify-between items-center">
                 <span className="text-xs sm:text-sm font-medium text-[var(--theme-text-muted)]">Total Due on Arrival:</span>
                 <span
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-xl text-lg sm:text-xl font-black text-[var(--theme-text)] tabular-nums font-mono"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-xl text-lg sm:text-xl font-black tabular-nums font-mono"
                   style={{
-                    background: 'linear-gradient(135deg, color-mix(in srgb, var(--theme-primary) 18%, var(--theme-surface)), color-mix(in srgb, var(--theme-spice, var(--theme-primary)) 12%, var(--theme-surface)))',
-                    border: '1px solid color-mix(in srgb, var(--theme-primary) 42%, transparent)',
-                    boxShadow: '0 3px 12px -3px color-mix(in srgb, var(--theme-primary) 26%, transparent)',
+                    backgroundColor: 'var(--theme-spice, #ea580c)',
+                    color: 'var(--theme-on-spice, #ffffff)',
+                    border: '1px solid color-mix(in srgb, var(--theme-on-spice, #ffffff) 18%, transparent)',
+                    boxShadow: '0 4px 14px -3px color-mix(in srgb, var(--theme-spice, #ea580c) 45%, transparent)',
                   }}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)] shrink-0" aria-hidden="true" />
                   <span>{effectiveCurrency} {total.toLocaleString()}</span>
                 </span>
               </div>

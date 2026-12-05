@@ -1046,14 +1046,14 @@ export function CatalogEngine({
                   <div className="flex items-center justify-between pt-1 border-t border-[var(--theme-border)]">
                     <span className="text-sm font-semibold text-[var(--theme-text)]">Total Payable</span>
                     <span
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-base sm:text-lg font-black text-[var(--theme-text)] font-mono tabular-nums"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-base sm:text-lg font-black font-mono tabular-nums"
                       style={{
-                        background: 'linear-gradient(135deg, color-mix(in srgb, var(--theme-primary) 18%, var(--theme-surface)), color-mix(in srgb, var(--theme-spice, var(--theme-primary)) 12%, var(--theme-surface)))',
-                        border: '1px solid color-mix(in srgb, var(--theme-primary) 42%, transparent)',
-                        boxShadow: '0 3px 12px -3px color-mix(in srgb, var(--theme-primary) 26%, transparent)',
+                        backgroundColor: 'var(--theme-spice, #ea580c)',
+                        color: 'var(--theme-on-spice, #ffffff)',
+                        border: '1px solid color-mix(in srgb, var(--theme-on-spice, #ffffff) 18%, transparent)',
+                        boxShadow: '0 4px 14px -3px color-mix(in srgb, var(--theme-spice, #ea580c) 45%, transparent)',
                       }}
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)] shrink-0" aria-hidden="true" />
                       <span>{cart[0]?.currencySymbol || effectiveCurrency} {cartTotal.toLocaleString()}</span>
                     </span>
                   </div>
