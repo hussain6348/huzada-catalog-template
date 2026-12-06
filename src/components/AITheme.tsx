@@ -75,6 +75,7 @@ export interface AIThemeProps {
   services?: ServiceItem[];
   products?: Product[];
   businessInfo?: Partial<BusinessInfo>;
+  isBusinessInfoLoaded?: boolean;
   onOpenLightbox?: (product: Product, index?: number) => void;
 }
 
@@ -246,6 +247,7 @@ export default function AITheme({
   services = [],
   products = [],
   businessInfo = {},
+  isBusinessInfoLoaded = true,
   onOpenLightbox,
 }: AIThemeProps) {
   const CURRENCY_SYMBOLS: Record<string, string> = {
@@ -380,18 +382,24 @@ export default function AITheme({
 
   const activeLogo = themeLogo || businessInfo?.logo || businessInfo?.imageSlots?.logo;
 
-  const defaultHero =
-    biz.imageSlots?.hero || DEFAULT_HERO_IMAGE;
+  const uploadedSlides = [
+    businessInfo?.heroImage?.trim() || biz.imageSlots?.hero?.trim() || '',
+    businessInfo?.heroImage2?.trim() || biz.imageSlots?.hero2?.trim() || '',
+    businessInfo?.heroImage3?.trim() || biz.imageSlots?.hero3?.trim() || '',
+  ].filter(Boolean);
 
-  const slideImages = [
-    businessInfo?.heroImage?.trim() ? businessInfo.heroImage : defaultHero,
-    businessInfo?.heroImage2?.trim()
-      ? businessInfo.heroImage2
-      : 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=75',
-    businessInfo?.heroImage3?.trim()
-      ? businessInfo.heroImage3
-      : 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=75',
+  const fallbackSlides = [
+    DEFAULT_HERO_IMAGE,
+    'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=75',
+    'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=75',
   ];
+
+  const slideImages =
+    uploadedSlides.length > 0
+      ? uploadedSlides
+      : isBusinessInfoLoaded
+        ? fallbackSlides
+        : [];
 
   const [hasIntersected, setHasIntersected] = useState(false);
   const [isHeroInView, setIsHeroInView] = useState(false);
@@ -460,7 +468,7 @@ export default function AITheme({
   }, [hasIntersected, isDocHidden]);
 
   useEffect(() => {
-    if (!isHeroInView || isDocHidden) return;
+    if (!isHeroInView || isDocHidden || slideImages.length <= 1) return;
 
     const interval = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
@@ -471,6 +479,8 @@ export default function AITheme({
       clearInterval(interval);
     };
   }, [isHeroInView, isDocHidden, slideImages.length]);
+
+  const safeSlideIndex = slideImages.length > 0 ? currentSlide % slideImages.length : 0;
 
   const filteredServices =
     selectedCategory === 'all'
@@ -788,10 +798,10 @@ export default function AITheme({
 
             {/* Slideshow Images with Smooth Transitions and Gentle Drift */}
             {slideImages.map((src, index) => {
-              if (index > 0 && !showSecondarySlides && currentSlide !== index) {
+              if (index > 0 && !showSecondarySlides && safeSlideIndex !== index) {
                 return null;
               }
-              const isCurrent = currentSlide === index;
+              const isCurrent = safeSlideIndex === index;
               const slideSrc = optimizeUnsplashUrl(src, index === 0 ? 960 : 800, 75);
               const slideSrcSet =
                 index === 0 ? buildUnsplashSrcSet(src, [640, 1080], 75) : undefined;
@@ -917,7 +927,7 @@ export default function AITheme({
                   onClick={() => setCurrentSlide(idx)}
                   aria-label={`Go to visual slide ${idx + 1}`}
                   className={`h-1.5 w-5 origin-center rounded-full transition-[transform,background-color,opacity] duration-300 cursor-pointer ${
-                    currentSlide === idx
+                    safeSlideIndex === idx
                       ? 'scale-x-100 bg-[var(--theme-primary)]'
                       : 'scale-x-[0.35] bg-white/50 hover:bg-white'
                   }`}
@@ -925,7 +935,7 @@ export default function AITheme({
               ))}
               <button
                 type="button"
-                onClick={() => dispatchImageOpen(slideImages[currentSlide], `${biz.name} Studio Visual`)}
+                onClick={() => dispatchImageOpen(slideImages[safeSlideIndex], `${biz.name} Studio Visual`)}
                 aria-label="Expand image"
                 className="ml-1 text-white/70 hover:text-white transition-colors cursor-pointer"
                 title="View image full size"

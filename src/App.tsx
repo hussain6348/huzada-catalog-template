@@ -17,7 +17,7 @@ const Catalog = React.lazy(() => import('./pages/Catalog').then(m => ({ default:
 const AdminLogin = React.lazy(() => import('./components/AdminLogin').then(m => ({ default: m.AdminLogin })));
 
 import { isAuthenticated, AUTH_CHANGE_EVENT } from './lib/auth';
-import { getStoredBusinessInfo, fetchBusinessInfo, DEFAULT_BUSINESS_INFO, BUSINESS_INFO_UPDATED_EVENT } from './lib/businessInfo';
+import { getStoredBusinessInfo, saveBusinessInfo, fetchBusinessInfo, DEFAULT_BUSINESS_INFO, BUSINESS_INFO_UPDATED_EVENT } from './lib/businessInfo';
 import { fetchProductsPayload } from './lib/products';
 import { parseJsonResponse } from './lib/safeJson';
 import {
@@ -91,6 +91,7 @@ function PublicStorefrontPortal() {
       },
     };
   });
+  const [isBusinessInfoLoaded, setIsBusinessInfoLoaded] = useState<boolean>(false);
 
   // 4. THE GLOBAL BRIDGE: activeThemeId state for storefront synchronization
   const [activeThemeId, setActiveThemeId] = useState<string>('1');
@@ -152,7 +153,9 @@ function PublicStorefrontPortal() {
           : await fetch(`/api/business-info?t=${Date.now()}`, { cache: 'no-store' });
         const data = await parseJsonResponse(res);
         if (data?.success && data?.businessInfo && isMounted.current) {
-          setBusinessInfo(formatBusinessInfo(data.businessInfo));
+          const formatted = formatBusinessInfo(data.businessInfo);
+          saveBusinessInfo(formatted);
+          setBusinessInfo(formatted);
           return;
         }
         const remoteData = await fetchBusinessInfo();
@@ -164,6 +167,10 @@ function PublicStorefrontPortal() {
         // 4. THE FALLBACK GATE: If error thrown, update with getStoredBusinessInfo()
         if (isMounted.current) {
           setBusinessInfo(formatBusinessInfo(getStoredBusinessInfo()));
+        }
+      } finally {
+        if (isMounted.current) {
+          setIsBusinessInfoLoaded(true);
         }
       }
     };
@@ -407,6 +414,7 @@ function PublicStorefrontPortal() {
           products={products}
           onOpenLightbox={handleProductLightbox}
           businessInfo={businessInfo}
+          isBusinessInfoLoaded={isBusinessInfoLoaded}
         />
       </ErrorBoundary>
 
