@@ -763,7 +763,7 @@ export default function AITheme({
       <main id="top" className="flex-grow flex flex-col">
         {/* ── Hero Section (Weightless Editorial Floating Plane with Sculpted Rounded Bottom) ────── */}
         <section
-          className="relative w-full overflow-hidden rounded-b-[28px] sm:rounded-b-[36px] min-h-[380px] sm:min-h-[460px] lg:min-h-[540px] flex items-center border-b"
+          className="relative w-full overflow-hidden rounded-b-[28px] sm:rounded-b-[36px] min-h-[380px] sm:min-h-[460px] lg:min-h-[540px] flex items-start border-b"
           style={{
             borderColor: 'color-mix(in srgb, var(--theme-spice) 25%, color-mix(in srgb, var(--theme-border) 40%, transparent))',
             boxShadow: '0 24px 60px -15px rgba(0,0,0,0.5), 0 0 0 1px color-mix(in srgb, var(--theme-spice) 12%, transparent)',
@@ -864,7 +864,7 @@ export default function AITheme({
               </div>
 
               {/* Crisp Editorial Headline with Visible Transparent Color Shading & Subtle Spice Atmospheric Depth */}
-              <h1 className="font-editorial headline-balance hero-headline-depth mt-4 text-[clamp(2.1rem,4.2vw,3.6rem)] font-semibold leading-[1.08] tracking-tight whitespace-normal break-words [overflow-wrap:anywhere]">
+              <h1 className="font-editorial headline-balance hero-headline-depth mt-4 min-h-[74px] sm:min-h-[104px] lg:min-h-[124px] text-[clamp(2.1rem,4.2vw,3.6rem)] font-semibold leading-[1.08] tracking-tight whitespace-normal break-words [overflow-wrap:anywhere]">
                 <span className="hero-headline-shading">
                   {businessInfo?.heroHeadline || DEFAULT_BUSINESS_INFO.heroHeadline || biz.tagline}
                 </span>
@@ -872,7 +872,7 @@ export default function AITheme({
 
               {/* Clean Luminous Subheadline with Restored Optical Shading */}
               <p
-                className="hero-subheadline-depth mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-white/90 whitespace-normal break-words [overflow-wrap:anywhere]"
+                className="hero-subheadline-depth mt-4 max-w-xl min-h-[48px] sm:min-h-[52px] text-sm sm:text-base leading-relaxed text-white/90 whitespace-normal break-words [overflow-wrap:anywhere]"
                 style={{
                   textShadow: '0 1px 3px rgba(0,0,0,0.9), 0 2px 10px rgba(0,0,0,0.65)',
                 }}
@@ -1146,12 +1146,20 @@ export default function AITheme({
                       boxShadow: '0 24px 60px -15px rgba(0,0,0,0.48), 0 0 0 1px color-mix(in srgb, var(--theme-spice) 12%, transparent)',
                     }}
                   >
-                    <EditableImage
-                      slot="about"
-                      src={biz.imageSlots?.about}
-                      alt={`${biz.name} studio`}
-                      className="aspect-[3/4] w-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.02]"
-                    />
+                    {!isBusinessInfoLoaded && !biz.imageSlots?.about?.trim() ? (
+                      <div
+                        data-slot-id="about"
+                        aria-label={`${biz.name} studio`}
+                        className="aspect-[3/4] w-full bg-[var(--theme-surface-subtle)]"
+                      />
+                    ) : (
+                      <EditableImage
+                        slot="about"
+                        src={biz.imageSlots?.about}
+                        alt={`${biz.name} studio`}
+                        className="aspect-[3/4] w-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.02]"
+                      />
+                    )}
                   </div>
                 </div>
 
