@@ -239,15 +239,13 @@ export function ProductModal({
                 <span
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border"
                   style={{
-                    backgroundColor: 'color-mix(in srgb, var(--theme-spice) 12%, transparent)',
-                    borderColor: 'color-mix(in srgb, var(--theme-spice) 28%, transparent)',
-                    color: 'var(--theme-spice)',
+                    backgroundColor: 'var(--theme-spice, #ea580c)',
+                    borderColor: 'var(--spice-contrast-border, rgba(255, 255, 255, 0.22))',
+                    color: 'var(--spice-contrast-text, var(--theme-on-spice, #ffffff))',
+                    boxShadow: 'var(--spice-contrast-shadow, 0 2px 10px rgba(0, 0, 0, 0.22))',
                   }}
                 >
-                  <span
-                    className="w-1.5 h-1.5 rounded-full shrink-0"
-                    style={{ backgroundColor: 'var(--theme-spice)' }}
-                  />
+                  <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-current opacity-85" />
                   <span>{product.badge}</span>
                 </span>
               )}

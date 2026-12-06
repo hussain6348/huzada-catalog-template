@@ -134,18 +134,15 @@ export function ProductCard({
 
         {product.badge && (
           <span
-            className="card-3d-leaf absolute top-2 left-2 sm:top-3 sm:left-3 backdrop-blur-md text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 rounded-[var(--theme-radius-inner)] border shadow-xs z-10 max-w-[calc(100%-3.5rem)] sm:max-w-[calc(100%-4rem)] truncate flex items-center gap-1.5"
+            className="card-3d-leaf absolute top-2 left-2 sm:top-3 sm:left-3 text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 rounded-[var(--theme-radius-inner)] border shadow-xs z-10 max-w-[calc(100%-3.5rem)] sm:max-w-[calc(100%-4rem)] truncate flex items-center gap-1.5"
             style={{
-              backgroundColor: 'color-mix(in srgb, var(--theme-spice) 14%, var(--theme-surface-translucent))',
-              borderColor: 'color-mix(in srgb, var(--theme-spice) 35%, transparent)',
-              color: 'var(--theme-spice)',
-              boxShadow: '0 2px 8px color-mix(in srgb, var(--theme-spice) 18%, transparent)',
+              backgroundColor: 'var(--theme-spice, #ea580c)',
+              borderColor: 'var(--spice-contrast-border, rgba(255, 255, 255, 0.22))',
+              color: 'var(--spice-contrast-text, var(--theme-on-spice, #ffffff))',
+              boxShadow: 'var(--spice-contrast-shadow, 0 2px 10px rgba(0, 0, 0, 0.22))',
             }}
           >
-            <span
-              className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ backgroundColor: 'var(--theme-spice)' }}
-            />
+            <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-current opacity-85" />
             <span className="truncate">{product.badge}</span>
           </span>
         )}
@@ -156,7 +153,7 @@ export function ProductCard({
         {/* Multi-Image Controls & Indicators */}
         {images.length > 1 && (
           <>
-            <span className="card-3d-leaf absolute top-2 right-2 sm:top-3 sm:right-3 bg-[var(--theme-surface-translucent)] backdrop-blur-md text-[var(--theme-text)] border border-[var(--theme-border)] text-[10px] font-mono px-1.5 py-0.5 rounded-[var(--theme-radius-inner)] z-10 shadow-xs">
+            <span className="card-3d-leaf absolute top-2 right-2 sm:top-3 sm:right-3 bg-[var(--theme-surface-translucent)] md:backdrop-blur-md text-[var(--theme-text)] border border-[var(--theme-border)] text-[10px] font-mono px-1.5 py-0.5 rounded-[var(--theme-radius-inner)] z-10 shadow-xs">
               {activeImgIdx + 1}/{images.length}
             </span>
 
@@ -178,7 +175,7 @@ export function ProductCard({
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
 
-            <div className="card-3d-leaf absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1 z-10 bg-[var(--theme-surface-translucent)] backdrop-blur-md border border-[var(--theme-border)] px-2 py-1 rounded-full shadow-xs">
+            <div className="card-3d-leaf absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1 z-10 bg-[var(--theme-surface-translucent)] md:backdrop-blur-md border border-[var(--theme-border)] px-2 py-1 rounded-full shadow-xs">
               {images.map((_, i) => (
                 <button
                   type="button"

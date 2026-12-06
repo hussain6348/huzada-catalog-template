@@ -152,9 +152,10 @@ export function Catalog() {
               <div
                 className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border shadow-xs"
                 style={{
-                  backgroundColor: 'color-mix(in srgb, var(--theme-spice) 12%, var(--theme-surface-translucent))',
-                  color: 'var(--theme-spice)',
-                  borderColor: 'color-mix(in srgb, var(--theme-spice) 30%, transparent)',
+                  backgroundColor: 'var(--theme-spice, #ea580c)',
+                  color: 'var(--spice-contrast-text, var(--theme-on-spice, #ffffff))',
+                  borderColor: 'var(--spice-contrast-border, rgba(255, 255, 255, 0.22))',
+                  boxShadow: 'var(--spice-contrast-shadow, 0 2px 10px rgba(0, 0, 0, 0.22))',
                 }}
               >
                 <Sparkles className="w-3.5 h-3.5" />

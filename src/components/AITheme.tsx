@@ -661,7 +661,7 @@ export default function AITheme({
       {/* Mobile Dropdown Drawer (Escaped from sticky & backdrop-blur wrapper) */}
       {isMenuOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-50 h-[100dvh] w-full backdrop-blur-2xl p-6 flex flex-col justify-between overflow-y-auto animate-in fade-in duration-200"
+          className="lg:hidden fixed inset-0 z-50 h-[100dvh] w-full md:backdrop-blur-2xl p-6 flex flex-col justify-between overflow-y-auto animate-in fade-in duration-200"
           style={{ backgroundColor: 'color-mix(in srgb, var(--theme-bg) 98%, transparent)' }}
         >
           <div
@@ -1340,10 +1340,10 @@ export default function AITheme({
     {businessInfo?.phone && (
       <a
         href={`tel:${(businessInfo?.phone || '').toString().replace(/[^0-9+]/g, '')}`}
-        className="!fixed !bottom-8 !right-6 md:!bottom-10 md:!right-8 !left-auto !m-0 !z-40 flex items-center justify-center w-14 h-14 bg-[var(--theme-primary)] text-[var(--theme-bg)] rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.3)] hover:brightness-110 active:scale-95 transition-[transform,filter] duration-300 btn-radar isolate touch-manipulation cursor-pointer"
+        className="!fixed !bottom-8 !right-6 md:!bottom-10 md:!right-8 !left-auto !m-0 !z-40 flex items-center justify-center w-14 h-14 bg-[var(--theme-primary)] text-[var(--theme-on-primary)] rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.3)] hover:brightness-110 active:scale-95 transition-[transform,filter] duration-300 btn-radar isolate touch-manipulation cursor-pointer"
         aria-label="Call Us"
       >
-        <Phone className="w-6 h-6 text-[var(--theme-bg)]" />
+        <Phone className="w-6 h-6 text-[var(--theme-on-primary)]" />
       </a>
     )}
   </>
