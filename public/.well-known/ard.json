@@ -20,14 +20,28 @@
   },
   "entries": [
     {
-      "path": "/",
-      "title": "Home",
-      "description": "Storefront overview, featured products, and instant web checkout"
+      "identifier": "home",
+      "displayName": "Home",
+      "description": "Storefront overview, featured products, and instant web checkout",
+      "type": "text/html",
+      "url": "https://penia.pages.dev/",
+      "representativeQueries": [
+        "shop featured products online",
+        "storefront overview and promotions",
+        "direct doorstep delivery ordering"
+      ]
     },
     {
-      "path": "/catalog",
-      "title": "Catalog",
-      "description": "Complete product catalog with categories, stock, and direct ordering"
+      "identifier": "catalog",
+      "displayName": "Catalog",
+      "description": "Complete product catalog with categories, stock, and direct ordering",
+      "type": "text/html",
+      "url": "https://penia.pages.dev/catalog",
+      "representativeQueries": [
+        "browse full product catalog",
+        "filter products by category and price",
+        "check product availability and order"
+      ]
     }
   ]
 }

@@ -798,10 +798,15 @@ export default function AITheme({
 
             {/* Slideshow Images with Smooth Transitions and Gentle Drift */}
             {slideImages.map((src, index) => {
-              if (index > 0 && !showSecondarySlides && safeSlideIndex !== index) {
+              const nextSlideIndex = slideImages.length > 1 ? (safeSlideIndex + 1) % slideImages.length : -1;
+              const shouldMount =
+                index === safeSlideIndex ||
+                (showSecondarySlides && index === nextSlideIndex);
+              if (!shouldMount) {
                 return null;
               }
               const isCurrent = safeSlideIndex === index;
+              const isInitialFirstPaint = index === 0 && currentSlide === 0;
               const slideSrc = optimizeUnsplashUrl(src, index === 0 ? 960 : 800, 75);
               const slideSrcSet =
                 index === 0 ? buildUnsplashSrcSet(src, [640, 1080], 75) : undefined;
@@ -814,9 +819,11 @@ export default function AITheme({
                   alt={`${biz.name} visual ${index + 1}`}
                   draggable={false}
                   loading={index === 0 ? 'eager' : 'lazy'}
-                  decoding={index === 0 ? 'sync' : 'async'}
+                  decoding="async"
                   fetchPriority={index === 0 ? 'high' : 'auto'}
-                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-out transform-gpu [backface-visibility:hidden] md:motion-safe:scale-[1.03] select-none ${
+                  className={`absolute inset-0 w-full h-full object-cover ${
+                    isInitialFirstPaint ? '' : 'transition-opacity duration-700 ease-out '
+                  }transform-gpu [backface-visibility:hidden] md:motion-safe:scale-[1.03] select-none ${
                     isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0'
                   }`}
                 />
