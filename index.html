@@ -106,6 +106,32 @@
             }
           } catch (e) {}
         }
+        if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+          try {
+            var bizRaw = window.localStorage ? window.localStorage.getItem('waas_business_info') : null;
+            if (bizRaw) {
+              var bizData = JSON.parse(bizRaw);
+              var heroSrc = bizData && typeof bizData === 'object'
+                ? (bizData.heroImage || (bizData.imageSlots && bizData.imageSlots.hero) || '')
+                : '';
+              if (
+                typeof heroSrc === 'string' &&
+                heroSrc.length > 0 &&
+                heroSrc.length <= 512 &&
+                (/^\s*\/api\/media\//.test(heroSrc) || /^\s*https:\/\//i.test(heroSrc)) &&
+                !/unsplash\.com/i.test(heroSrc) &&
+                !/dummy|placeholder/i.test(heroSrc)
+              ) {
+                var lcpLink = document.createElement('link');
+                lcpLink.rel = 'preload';
+                lcpLink.as = 'image';
+                lcpLink.setAttribute('fetchpriority', 'high');
+                lcpLink.href = heroSrc.trim();
+                document.head.appendChild(lcpLink);
+              }
+            }
+          } catch (e) {}
+        }
         if (typeof window !== 'undefined' && typeof fetch === 'function' && window.location.pathname === '/') {
           window.__WAAS_BIZ_PROMISE__ = fetch('/api/business-info?t=' + Date.now(), { cache: 'no-store' }).catch(function () { return null; });
           window.__WAAS_THEME_PROMISE__ = fetch('/api/theme?t=' + Date.now(), { cache: 'no-store' }).catch(function () { return null; });

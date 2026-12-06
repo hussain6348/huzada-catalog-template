@@ -20,27 +20,27 @@
   },
   "entries": [
     {
-      "identifier": "home",
-      "displayName": "Home",
-      "description": "Storefront overview, featured products, and instant web checkout",
-      "type": "text/html",
-      "url": "https://penia.pages.dev/",
+      "identifier": "urn:air:huzada:storefront:llms-guide",
+      "displayName": "Huzada Storefront AI Guide",
+      "description": "Markdown guide covering storefront products, pricing, and direct web order placement.",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "url": "https://penia.pages.dev/llms.txt",
       "representativeQueries": [
-        "shop featured products online",
-        "storefront overview and promotions",
-        "direct doorstep delivery ordering"
+        "browse storefront products and pricing",
+        "how to place a direct web order",
+        "storefront delivery and contact details"
       ]
     },
     {
-      "identifier": "catalog",
-      "displayName": "Catalog",
-      "description": "Complete product catalog with categories, stock, and direct ordering",
-      "type": "text/html",
-      "url": "https://penia.pages.dev/catalog",
+      "identifier": "urn:air:huzada:storefront:catalog",
+      "displayName": "Huzada Storefront Product Catalog",
+      "description": "Structured JSON catalog of products, categories, stock availability, and pricing.",
+      "type": "application/ai-catalog+json",
+      "url": "https://penia.pages.dev/api/products",
       "representativeQueries": [
-        "browse full product catalog",
-        "filter products by category and price",
-        "check product availability and order"
+        "get all products with prices and stock",
+        "filter catalog items by category",
+        "retrieve storefront product catalog json"
       ]
     }
   ]

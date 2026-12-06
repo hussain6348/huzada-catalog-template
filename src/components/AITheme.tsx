@@ -455,7 +455,7 @@ export default function AITheme({
 
     const secondaryTimer = setTimeout(() => {
       setShowSecondarySlides(true);
-    }, 2800);
+    }, 4500);
 
     const timer = setTimeout(() => {
       setIsIntroAnimating(false);
@@ -473,7 +473,7 @@ export default function AITheme({
     const interval = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
       setCurrentSlide((prev) => (prev + 1) % slideImages.length);
-    }, 3000);
+    }, 5500);
 
     return () => {
       clearInterval(interval);
@@ -954,7 +954,7 @@ export default function AITheme({
         </section>
 
         {/* ── Trust Strip (Canvas Layer beneath Full-Bleed Hero) ────────────── */}
-        <div className="w-full mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div className="w-full mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12 min-h-[148px]">
           <FadeInSection>
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-5">
               {[
@@ -994,7 +994,7 @@ export default function AITheme({
               ].map((metric, mIdx) => (
                 <div
                   key={mIdx}
-                  className="group relative rounded-2xl border p-5 sm:p-6 min-h-[116px] sm:min-h-[132px] md:backdrop-blur-md trust-card-surface motion-safe:animate-float-subtle md:motion-safe:hover:-translate-y-0.5 transition-[box-shadow,border-color] duration-200 flex flex-col justify-between"
+                  className="group relative rounded-2xl border p-5 sm:p-6 h-[148px] sm:h-[132px] min-h-[148px] sm:min-h-[132px] overflow-hidden md:backdrop-blur-md trust-card-surface motion-safe:animate-float-subtle md:motion-safe:hover:-translate-y-0.5 transition-[box-shadow,border-color] duration-200 flex flex-col justify-between"
                   style={{
                     backgroundColor: 'color-mix(in srgb, var(--theme-surface) 88%, transparent)',
                     borderColor: 'color-mix(in srgb, var(--theme-spice) 20%, color-mix(in srgb, var(--theme-border) 60%, transparent))',
@@ -1007,7 +1007,7 @@ export default function AITheme({
                       {metric.label}
                     </p>
                     <div
-                      className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums mt-1.5 flex items-baseline gap-1 motion-safe:animate-float-micro metric-headline-depth"
+                      className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight leading-none min-h-[30px] sm:min-h-[34px] overflow-hidden tabular-nums mt-1.5 flex items-baseline gap-1 motion-safe:animate-float-micro metric-headline-depth"
                       style={{ animationDelay: `${mIdx * 0.75 + 0.35}s` }}
                     >
                       <span
@@ -1018,7 +1018,7 @@ export default function AITheme({
                       </span>
                     </div>
                   </div>
-                  <p className="mt-3 text-xs text-[var(--theme-text-muted)] leading-relaxed tabular-nums">
+                  <p className="mt-3 text-xs text-[var(--theme-text-muted)] leading-snug tabular-nums line-clamp-2">
                     {metric.detail}
                   </p>
                 </div>
