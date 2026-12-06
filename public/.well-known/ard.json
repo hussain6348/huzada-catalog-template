@@ -17,5 +17,17 @@
     "services": "/api/services",
     "business_info": "/api/business-info",
     "theme": "/api/theme"
-  }
+  },
+  "entries": [
+    {
+      "path": "/",
+      "title": "Home",
+      "description": "Storefront overview, featured products, and instant web checkout"
+    },
+    {
+      "path": "/catalog",
+      "title": "Catalog",
+      "description": "Complete product catalog with categories, stock, and direct ordering"
+    }
+  ]
 }

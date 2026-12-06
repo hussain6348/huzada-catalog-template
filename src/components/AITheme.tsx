@@ -987,7 +987,7 @@ export default function AITheme({
               ].map((metric, mIdx) => (
                 <div
                   key={mIdx}
-                  className="group relative rounded-2xl border p-5 sm:p-6 md:backdrop-blur-md trust-card-surface motion-safe:animate-float-subtle md:motion-safe:hover:-translate-y-0.5 transition-[box-shadow,border-color] duration-200 flex flex-col justify-between"
+                  className="group relative rounded-2xl border p-5 sm:p-6 min-h-[116px] sm:min-h-[132px] md:backdrop-blur-md trust-card-surface motion-safe:animate-float-subtle md:motion-safe:hover:-translate-y-0.5 transition-[box-shadow,border-color] duration-200 flex flex-col justify-between"
                   style={{
                     backgroundColor: 'color-mix(in srgb, var(--theme-surface) 88%, transparent)',
                     borderColor: 'color-mix(in srgb, var(--theme-spice) 20%, color-mix(in srgb, var(--theme-border) 60%, transparent))',
@@ -1302,7 +1302,7 @@ export default function AITheme({
             ))}
           </nav>
 
-          <p className="text-xs text-[var(--theme-text-subtle)] tabular-nums whitespace-normal break-words [overflow-wrap:anywhere]">
+          <p className="text-xs text-[var(--theme-text-muted)] tabular-nums whitespace-normal break-words [overflow-wrap:anywhere]">
             &copy; {new Date().getFullYear()} {biz.name}. All rights reserved.
           </p>
         </div>
@@ -1313,7 +1313,7 @@ export default function AITheme({
             target="_blank" 
             rel="noopener noreferrer"
             aria-label="Powered by Huzada Tech"
-            className="group relative isolation-isolate flex items-center gap-1.5 md:gap-2 text-[var(--theme-text)] opacity-30 hover:opacity-100 transition-opacity duration-500 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-text)] rounded-sm before:absolute before:inset-[-12px] before:content-['']"
+            className="group relative isolation-isolate flex items-center gap-1.5 md:gap-2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] transition-colors duration-300 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-text)] rounded-sm before:absolute before:inset-[-12px] before:content-['']"
           >
             {/* LHS: ASYNC JPEG WITH WEBKIT BLEND ISOLATION */}
             <div className="shrink-0 transform-gpu group-hover:scale-110 transition-transform duration-500 flex items-center justify-center">
